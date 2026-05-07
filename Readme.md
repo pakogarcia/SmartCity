@@ -366,6 +366,30 @@ docker cp spark_batch.py spark-master-oiem:/opt/spark/spark_batch.py
 docker exec -it spark-master-oiem /opt/spark/bin/spark-submit /opt/spark/spark_batch.py
 ```
 
+## 7. Almacenamiento en HDFS
+
+Para la persistencia de datos a largo plazo, se ha configurado Apache Spark para que escriba la telemetría procesada directamente en el sistema de archivos distribuido de Hadoop (**HDFS**). En esta fase se han aplicado estándares de la industria para optimizar el rendimiento y la escalabilidad del Data Lake.
+
+### 7.1. Estándares de Almacenamiento Aplicados
+
+* **Formato Parquet:** Se ha sustituido el uso de JSON/CSV por Parquet, un formato de almacenamiento por columnas y comprimido. Es ideal para herramientas de **Business Intelligence**, ya que permite realizar búsquedas y agregaciones de forma ultrarrápida.
+* **Particionado Dinámico:** Spark crea automáticamente una estructura de carpetas basada en la columna `fecha` extraída durante el proceso ETL. Esto permite que las consultas posteriores solo lean los directorios necesarios, ahorrando recursos de computación.
+* **Mecanismo de Trigger:** Para evitar el problema de los "archivos pequeños" (*small files problem*), se ha configurado un disparador temporal para acumular datos en memoria y escribirlos en un único archivo cada 15 segundos:
+    ```python
+    .trigger(processingTime="15 seconds")
+    
+
+<img width="959" height="487" alt="image" src="https://github.com/user-attachments/assets/081f346b-9f52-4d27-8dca-df310c5121f2" />
+
+<img width="987" height="508" alt="image" src="https://github.com/user-attachments/assets/3243ebab-d3ce-4066-b43d-8aede0cbbfaa" />
+
+En la captura hay dos columnas clave:
+
+* **La columna Size (El tamaño real):** Los archivos ocupan 4.48 KB, 4.55 KB, 6.35 KB, etc. Esto es gracias a que Spark los está guardando en formato Parquet y, además, los está comprimiendo (el nombre del archivo, pone .snappy.parquet, Snappy es un algoritmo de compresión ultra-eficiente).
+* **La columna Block Size (El bloque de Hadoop):** Aquí es donde pone 128 MB. Este no es el tamaño del archivo, sino el tamaño del "bloque" estándar de Hadoop. HDFS controla la capacidad lógica del bloque sea de 128 MB, solo se están ocupando los 4.48 KB reales. El número 128 MB es solo el límite que usa Hadoop para saber cuándo tiene que "cerrar" ese bloque y abrir un nuevo bloque de datos.
+
+
+
 
 
 
