@@ -63,3 +63,28 @@
    1. [A Collaborative List Of 1400+ Public APIs For Developers](https://publicapis.dev/)
    2. [Create AI-generated API endpoints](https://www.jsondataai.com/)
    3. [Public APIs](https://publicapis.io/)
+
+
+---
+
+# Proyecto Final: O.I.E.M. (Optimización Integral de Edificios de Montilla)
+
+## 1. Introducción y Objetivos del Proyecto
+
+### 1.1. Resumen
+
+El proyecto O.I.E.M. es una plataforma integral de Big Data e IoT diseñada para el Ayuntamiento. Su objetivo es monitorizar, analizar y mejorar el comportamiento de todas las dependencias municipales mediante una red de sensores. El sistema no solo vigila, sino que transforma los datos en conocimiento accionable para reducir costes, mejorar la seguridad, optimizar el uso de los espacios públicos y reducir la huella de carbono del municipio.
+
+### 1.2. Misión de Business Intelligence 
+
+La misión de BI de este proyecto se centra en 3 pilares estratégicos (KPIs) que interesan a este y cualquier ayuntamiento:
+•	Eficiencia Energética y Ahorro Económico: Cruzar datos de presencia con temperatura, luz y consumo eléctrico, junto con API de tiempo real.
+   o	Conocimiento: Detectar en qué edificios se gasta energía innecesariamente (ej. luces encendidas o climatización alta cuando no hay presencia o cuando hace sol/buena temperatura fuera), para la reducción de la huella de carbono de los edificios.
+   o	Conocimiento: Mejorar el aislamiento térmico de fachadas y cubiertas, y cambiar ventanas puede generar ahorros energéticos de entre el 30% y el 50%
+•	Seguridad y Mantenimiento Predictivo: Monitorización de humo, agua y presencia fuera de horario. 
+   o	Conocimiento: Generar alertas tempranas de incendios, fugas de agua en fines de semana (evitando daños millonarios) e intrusiones.
+•	Optimización de Recursos Humanos: Analizar mapas de presencia y calidad del aire (CO2). 
+   o	Conocimiento: Adaptar las rutas de limpieza basándose en el uso real de las salas (limpiar lo que se usa, no por calendario fijo) y entender qué dependencias están saturadas o infrautilizadas.
+   o	Conocimiento: Servicio de apoyo en la Oficina de Turismo, deberemos conocer datos de visitantes para reforzar dicho servicio.
+
+
