@@ -212,6 +212,8 @@ Apache NiFi se ha configurado de forma singular debido a sus requerimientos de s
 
 A través de **Portainer**, se confirma el estado 'Running' de los 32 contenedores activos. El entorno garantiza la persistencia mediante volúmenes dedicados y el aislamiento total gracias a la red `oiem-network`, permitiendo que el stack de O.I.E.M. conviva con otros entornos de desarrollo sin conflictos.
 
+<img width="841" height="451" alt="image" src="https://github.com/user-attachments/assets/89901110-5cce-4784-8d0f-fa38999cd279" />
+
 <img width="940" height="425" alt="image" src="https://github.com/user-attachments/assets/b335323f-9fdc-40ca-8793-b42f2cfe3e77" />
 
 <img width="862" height="419" alt="image" src="https://github.com/user-attachments/assets/acfb1e7b-8da6-4fbb-9f4e-e4a5985fc884" />
@@ -227,6 +229,53 @@ A través de **Portainer**, se confirma el estado 'Running' de los 32 contenedor
 <img width="940" height="471" alt="image" src="https://github.com/user-attachments/assets/8bfeeca3-4fa7-46bf-b8fe-d94c34187990" />
 
 En esta vista se observa el despliegue del stack tecnológico del proyecto O.I.E.M. conviviendo con el entorno de clase. Se han orquestado un total de 32 contenedores activos, garantizando el aislamiento mediante el direccionamiento de red oiem-network y la persistencia de datos a través de volúmenes dedicados. Se confirma el estado ‘Running’ de los servicios críticos de ingesta (Kafka), procesamiento (Spark), almacenamiento (Hadoop) y orquestación (NiFi).
+
+
+## 4. Ingesta de Datos IoT en Tiempo Real con Apache NiFi
+
+### 4.1. Arquitectura de Red y Persistencia en Docker
+Para habilitar la comunicación entre el simulador IoT (Windows) y Apache NiFi (Docker), se mapeó el puerto **8081 externo** al **8080 interno** del contenedor. Además, se implementaron **Volúmenes Nativos de Docker** (nomenclatura `oiem_nifi_*`) para persistir la configuración, el estado y los repositorios de flujo, garantizando la resiliencia ante reinicios.
+
+### 4.2. Configuración del Procesador de Recepción (ListenHTTP)
+El punto de entrada de la telemetría es el procesador **ListenHTTP**, configurado como un servidor web embebido que escucha en el puerto 8080 bajo la ruta `/contentListener`. Se validó la ingesta sin pérdida de paquetes (0% de caída) mediante el uso temporal de colas de retención y embudos (*Funnels*) para inspeccionar los *FlowFiles* en tiempo real, que han sido eliminados para la presentación final del proyecto.
+
+<img width="829" height="485" alt="image" src="https://github.com/user-attachments/assets/80a0307a-49ca-4a1b-ab5f-d17d18cb8dea" />
+
+<img width="844" height="408" alt="image" src="https://github.com/user-attachments/assets/258f5453-1645-4410-9ef9-c48e064d2d17" />
+
+
+### 4.3. Evolución del Simulador IoT: Limpieza y Resiliencia (Chaos Engineering)
+El script en Python que simula la red de sensores se ha optimizado bajo dos reglas clave:
+* **Limpieza de origen:** Las métricas discretas, como el conteo de personas, se envían siempre como números enteros.
+* **Inyección de Caos:** Se ha programado una **probabilidad de fallo del 5%** que inyecta aleatoriamente "datos sucios", como valores nulos, rangos anómalos (ej. -9999.99) y errores de tipado (`ERR_SENSOR_FAIL`).
+* **Tolerancia a fallos:** Esta configuración pone a prueba la resiliencia del sistema; NiFi detecta estos errores mediante `RouteOnAttribute` y los desvía a una relación de *Failure* para auditoría o descarte en un topic secundario.
+
+<img width="819" height="473" alt="image" src="https://github.com/user-attachments/assets/2e6a7bc6-2a7c-4617-a478-7d7643a5937f" />
+
+### 4.4. Implementación del Procesador EvaluateJsonPath
+Tras la ingesta de los paquetes JSON, se utiliza el procesador **EvaluateJsonPath** para deserializar los datos y convertir el contenido del JSON en **atributos (metadatos) del FlowFile**.
+
+<img width="907" height="454" alt="image" src="https://github.com/user-attachments/assets/6a582df7-cdcf-4b7e-8ffa-3705fed9faf9" />
+
+### 4.5. Configuración de Atributos y JSONPath
+La configuración del procesador sigue estos criterios técnicos:
+* **Destination:** Se utiliza `flowfile-attribute` para que el contenido original del JSON permanezca intacto mientras se generan etiquetas externas.
+* **Mapeo de variables:** Se han definido rutas JSONPath para capturar campos críticos: `sensor_valor` (`$.valor`) y `sensor_unidad` (`$.unidad`).
+
+<img width="774" height="368" alt="image" src="https://github.com/user-attachments/assets/94fe4d27-5111-4e24-af31-793709d29f12" />
+
+### 4.6. Gestión de Relaciones y Flujo de Datos
+* **Failure / Unmatched:** Configurados como *Terminated* para evitar bloqueos en el flujo ante formatos inesperados.
+* **Matched:** Conectado a un embudo de inspección, activándose cuando el procesador identifica correctamente los campos definidos.
+
+<img width="767" height="371" alt="image" src="https://github.com/user-attachments/assets/c3f07318-1557-4170-957e-0f06cd057ee5" />
+
+### 4.7. Verificación de Metadatos
+Se ha validado la correcta extracción inspeccionando los atributos de los *FlowFiles* en tránsito. Se confirma la existencia de las variables `sensor_valor` y `sensor_unidad` con datos reales provenientes del simulador
+
+<img width="907" height="431" alt="image" src="https://github.com/user-attachments/assets/1bc2ecb1-1dff-4267-a706-263a7b5b9d90" />
+
+<img width="903" height="377" alt="image" src="https://github.com/user-attachments/assets/b61881c8-db10-4bd5-9e2f-a240a95b8832" />
 
 
 
