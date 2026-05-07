@@ -69,22 +69,77 @@
 
 # Proyecto Final: O.I.E.M. (Optimización Integral de Edificios de Montilla)
 
+**Módulo:** Big Data Aplicado  
+**Alumno:** Francisco José García Jurado
+
+---
+
 ## 1. Introducción y Objetivos del Proyecto
 
 ### 1.1. Resumen
+El proyecto **O.I.E.M.** es una plataforma integral de **Big Data e IoT** diseñada para el Ayuntamiento. Su objetivo es monitorizar, analizar y mejorar el comportamiento de todas las dependencias municipales mediante una red de sensores.
 
-El proyecto O.I.E.M. es una plataforma integral de Big Data e IoT diseñada para el Ayuntamiento. Su objetivo es monitorizar, analizar y mejorar el comportamiento de todas las dependencias municipales mediante una red de sensores. El sistema no solo vigila, sino que transforma los datos en conocimiento accionable para reducir costes, mejorar la seguridad, optimizar el uso de los espacios públicos y reducir la huella de carbono del municipio.
+El sistema no solo vigila, sino que transforma los datos en conocimiento accionable para:
+* Reducir costes.
+* Mejorar la seguridad.
+* Optimizar el uso de los espacios públicos.
+* Reducir la huella de carbono del municipio.
 
-### 1.2. Misión de Business Intelligence 
+### 1.2. Misión de Business Intelligence
+La misión de BI se centra en 3 pilares estratégicos (KPIs):
 
-La misión de BI de este proyecto se centra en 3 pilares estratégicos (KPIs) que interesan a este y cualquier ayuntamiento:
-•	Eficiencia Energética y Ahorro Económico: Cruzar datos de presencia con temperatura, luz y consumo eléctrico, junto con API de tiempo real.
-   o	Conocimiento: Detectar en qué edificios se gasta energía innecesariamente (ej. luces encendidas o climatización alta cuando no hay presencia o cuando hace sol/buena temperatura fuera), para la reducción de la huella de carbono de los edificios.
-   o	Conocimiento: Mejorar el aislamiento térmico de fachadas y cubiertas, y cambiar ventanas puede generar ahorros energéticos de entre el 30% y el 50%
-•	Seguridad y Mantenimiento Predictivo: Monitorización de humo, agua y presencia fuera de horario. 
-   o	Conocimiento: Generar alertas tempranas de incendios, fugas de agua en fines de semana (evitando daños millonarios) e intrusiones.
-•	Optimización de Recursos Humanos: Analizar mapas de presencia y calidad del aire (CO2). 
-   o	Conocimiento: Adaptar las rutas de limpieza basándose en el uso real de las salas (limpiar lo que se usa, no por calendario fijo) y entender qué dependencias están saturadas o infrautilizadas.
-   o	Conocimiento: Servicio de apoyo en la Oficina de Turismo, deberemos conocer datos de visitantes para reforzar dicho servicio.
+1.  **Eficiencia Energética y Ahorro Económico:** Cruzar datos de presencia con temperatura, luz y consumo eléctrico, junto con API de tiempo real.
+    * *Conocimiento:* Detectar gasto innecesario (ej. luces encendidas sin presencia) para reducir la huella de carbono.
+    * *Conocimiento:* El ahorro potencial mediante mejoras en aislamiento y ventanas puede oscilar entre el **30% y el 50%**.
+2.  **Seguridad y Mantenimiento Predictivo:** Monitorización de humo, agua y presencia fuera de horario.
+    * *Conocimiento:* Alertas tempranas de incendios, fugas de agua en fines de semana e intrusiones.
+3.  **Optimización de Recursos Humanos:** Analizar mapas de presencia y calidad del aire (CO2).
+    * *Conocimiento:* Adaptar rutas de limpieza según el uso real y detectar dependencias saturadas o infrautilizadas.
+    * *Conocimiento:* Apoyo en la Oficina de Turismo mediante el análisis de datos de visitantes.
 
+### 1.3. Origen y Temática de los Datos
+Se utiliza una combinación de fuentes de datos:
+
+* **Streaming (Datos Sintéticos vía Nodos Edge):** Scripts en Python que simulan telemetría en tiempo real:
+    * Humo (booleano), Agua/Inundación (booleano).
+    * Presencia (conteo de personas).
+    * Temperatura interior (float), Nivel de Luz (lux), CO2 (ppm).
+    * Consumo Eléctrico (kWh).
+* **Batch (Datos Reales y Metadatos):**
+    * **API del Clima (Real):** Datos meteorológicos de *Open-meteo* (Temperatura, Viento, Lluvia).
+    * **Metadatos de Edificios:** Dataset estático (CSV/JSON) con ID, departamento, metros cuadrados, horarios y coste de kWh.
+
+### 1.4. El Proceso ETL y Obtención de Conocimiento con SPARK
+Se utiliza **Spark** para dos caminos de procesamiento simultáneos:
+
+#### Procesamiento en Streaming (Spark Structured Streaming API)
+* **Extracción:** Lectura directa de topics de Kafka.
+* **Transformación:** Limpieza de nulos y agrupación en ventanas de tiempo (medias móviles de 5 min).
+* **Carga y Conocimiento:** Reglas de negocio en tiempo real. Emisión de alertas críticas a Grafana (ej. humo detected).
+
+#### Procesamiento en Batch (Spark SQL / DataFrame API)
+* **Extracción:** Lectura de datos históricos masivos de HDFS.
+* **Transformación:** JOIN de telemetría con metadatos de edificios y clima externo.
+* **Carga y Conocimiento:** Cálculo del **"Índice de Derroche Energético"**. Los informes se guardan en HDFS para su visualización en Grafana.
+
+### 1.5. Justificación de la “Investigación Propia”
+Se ha seleccionado **Apache NiFi** para complementar el stack. Mientras Spark procesa y Kafka transporta, NiFi permite crear visualmente flujos de ingesta, manejando seguridad, compresión y distribución inteligente de datos hacia Kafka o HDFS.
+
+### 1.6. Arquitectura General del Sistema O.I.E.M.
+
+1.  **Capa de Generación**
+    * **Componentes:** Simulador IoT (Python) + API Open-Meteo.
+    * **Misión:** Recolectar la realidad física y empaquetar en JSON con Timestamp ISO.
+2.  **Capa de Ingesta y Control de Calidad**
+    * **Componente:** Apache NiFi.
+    * **Misión:** Actuar como "filtro inteligente", extrayendo variables y separando datos válidos de corrompidos.
+3.  **Capa de Encolado y Distribución**
+    * **Componente:** Apache Kafka.
+    * **Misión:** Sistema nervioso central. Retiene datos en el topic `telemetria-limpia` asegurando alta disponibilidad.
+4.  **Capa de Procesamiento y ETL**
+    * **Componente:** Apache Spark.
+    * **Misión:** Procesamiento en micro-lotes para cruzar datos y estructurar la información para analistas.
+5.  **Capa de Almacenamiento y Visualización**
+    * **Componentes:** Hadoop (HDFS) / Grafana.
+    * **Misión:** HDFS funciona como Data Lake histórico; Grafana sirve los cuadros de mando interactivos para la toma de decisiones.
 
