@@ -142,7 +142,10 @@ Se ha seleccionado **Apache NiFi** para complementar el stack. Mientras Spark pr
 5.  **Capa de Almacenamiento y Visualización**
     * **Componentes:** Hadoop (HDFS) / Grafana.
     * **Misión:** HDFS funciona como Data Lake histórico; Grafana sirve los cuadros de mando interactivos para la toma de decisiones.
-  
+
+<img width="2330" height="2476" alt="mermaid-diagram-2026-05-07-180016" src="https://github.com/user-attachments/assets/80dfb5ad-8a21-4be4-a238-d54be42f33fe" />
+
+
 ## 2. Modelado de Datos (Catálogo Maestro)
 
 Para garantizar la **escalabilidad** del sistema y evitar la redundancia, se ha diseñado un modelo de datos basado en un esquema relacional. Este servirá como **“Tabla de Dimensiones”** para enriquecer los datos brutos de la telemetría (**“Tabla de Hechos”**) durante el proceso **ETL**.
