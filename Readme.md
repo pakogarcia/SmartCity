@@ -142,4 +142,97 @@ Se ha seleccionado **Apache NiFi** para complementar el stack. Mientras Spark pr
 5.  **Capa de Almacenamiento y Visualización**
     * **Componentes:** Hadoop (HDFS) / Grafana.
     * **Misión:** HDFS funciona como Data Lake histórico; Grafana sirve los cuadros de mando interactivos para la toma de decisiones.
+  
+## 2. Modelado de Datos (Catálogo Maestro)
+
+Para garantizar la **escalabilidad** del sistema y evitar la redundancia, se ha diseñado un modelo de datos basado en un esquema relacional. Este servirá como **“Tabla de Dimensiones”** para enriquecer los datos brutos de la telemetría (**“Tabla de Hechos”**) durante el proceso **ETL**.
+
+Se han generado dos catálogos estáticos:
+
+* **Catálogo de Espacios (`espacios_montilla.csv`):** Define de manera unívoca cada departamento, su aforo máximo, metros cuadrados y su prioridad operativa.
+
+<img width="941" height="221" alt="image" src="https://github.com/user-attachments/assets/6c7599bc-a4bb-4253-8cdb-ccb1c2640bc0" />
+
+
+* **Catálogo de Sensores (`catalogo_sensores.csv`):** Asigna un ID único a cada dispositivo IoT (más de 40 sensores virtuales de temperatura, CO2, humedad, etc.) y lo vincula a un ID de espacio, indicando además su frecuencia de envío en segundos.
+
+<img width="941" height="688" alt="image" src="https://github.com/user-attachments/assets/1f9efc47-bd70-4011-89d6-629d8585ca1b" />
+
+
+## 3. Arquitectura y Despliegue de la Infraestructura Base
+
+Para soportar la ingesta concurrente masiva, el almacenamiento histórico y el procesamiento de datos, se ha desplegado un clúster local utilizando **contenedores Docker**[cite: 58]. [cite_start]La arquitectura garantiza el aislamiento de entornos mediante *Namespacing* (sufijo `-oiem`) y está optimizada a nivel de hardware, limitando la **JVM a 3GB de RAM** y asignando **3 hilos de procesamiento** por worker de Spark para no saturar la máquina anfitriona.
+
+El flujo de datos procesado por Spark se bifurca en dos direcciones:
+* **Hadoop HDFS:** Para persistencia y análisis a largo plazo.
+* **InfluxDB:** Para alimentar cuadros de mando instantáneos en la capa de servicio.
+
+### 3.1. Componentes del Stack Desplegado
+
+El stack tecnológico se divide en las siguientes capas funcionales:
+
+* **Enrutamiento y Proxy Inverso:** Traefik v3.
+* **Ingesta Inteligente (Investigación Propia):** Apache NiFi.
+* **Capa de Ingesta Streaming:** Apache Kafka 4.2.0 en modo KRaft (3 Controllers y 3 Brokers).
+* **Capa de Servicio en Tiempo Real (Speed Layer):** InfluxDB 2.7 (TSDB) para métricas de baja latencia.
+* **Capa de Procesamiento (Compute):** Apache Spark 4.0.1 en modo Standalone.
+* **Capa de Almacenamiento (Data Lake):** Apache Hadoop 3.4.1 (HDFS) gestionado por YARN.
+* [cite_start]**Capa de Observabilidad:** Prometheus y Grafana, junto con Kafbat UI para la gestión de Kafka.
+
+### 3.2. Validación del Despliegue
+
+El sistema se ha levantado mediante **Docker Compose**, orquestando un total de **32 contenedores** interconectados a través de una red virtual denominada `oiem-network`. Gracias al proxy inverso **Traefik**, el acceso a las interfaces gráficas se realiza mediante dominios locales, eliminando la gestión manual de puertos.
+
+#### Catálogo de Servicios y Puntos de Acceso
+
+| Servicio (Componente) | URL de Acceso Local | Usuario | Contraseña | Misión |
+| :--- | :--- | :--- | :--- | :--- |
+| **Traefik (Proxy)** | http://localhost:8089 | (Sin login) | (Sin login) | Enrutador central del tráfico de la Smart City. |
+| **Hadoop NameNode** | http://namenode.localhost | (Sin login) | (Sin login) | Estado de salud del Data Lake. |
+| **YARN** | http://yarn.localhost | (Sin login) | (Sin login) | Gestión y reparto de memoria RAM. |
+| **Apache Spark** | http://spark.localhost | (Sin login) | (Sin login) | Procesamiento de datos (3 Workers). |
+| **Kafbat UI** | http://kafka.localhost | (Sin login) | (Sin login) | Gestión de Topics y mensajes de sensores. |
+| **Prometheus** | http://prometheus.localhost | (Sin login) | (Sin login) | Extracción de métricas vitales (CPU, RAM). |
+| **Grafana** | http://grafana.localhost | `admin` | `admin` | Panel de control técnico y monitorización. |
+| **Apache NiFi** | https://localhost:8443/nifi | `admin` | `adminadmin12345` | Ingesta de datos IoT (Investigación Propia). |
+| **Portainer** | http://portainer.localhost | (Definido por usuario) | (Definido por usuario) | Gestión y visión general de contenedores. |
+| **InfluxDB** | http://localhost:8086 | `admin` | `adminadmin12345` | Base de datos de series temporales para Grafana. |
+
+---
+
+### 3.3. Justificación Técnica: Acceso Seguro a Apache NiFi
+
+Apache NiFi se ha configurado de forma singular debido a sus requerimientos de seguridad nativos:
+
+1.  **Seguridad por Defecto:** Desde la versión 1.14+, NiFi obliga al uso de **HTTPS con cifrado TLS** para proteger flujos de datos sensibles y evitar ataques *Man-in-the-Middle*.
+2.  **Aislamiento de Puerto:** Se ha expuesto a través del puerto **8443**, separando el tráfico administrativo (puerto 80) de la orquestación IoT.
+3.  **Autenticación:** Implementa un sistema de *Single User Auth* con tokens de sesión cifrados inyectados mediante variables de entorno en Docker.
+
+### 3.4. Orquestación con Portainer
+
+A través de **Portainer**, se confirma el estado 'Running' de los 32 contenedores activos. El entorno garantiza la persistencia mediante volúmenes dedicados y el aislamiento total gracias a la red `oiem-network`, permitiendo que el stack de O.I.E.M. conviva con otros entornos de desarrollo sin conflictos.
+
+<img width="940" height="425" alt="image" src="https://github.com/user-attachments/assets/b335323f-9fdc-40ca-8793-b42f2cfe3e77" />
+
+<img width="862" height="419" alt="image" src="https://github.com/user-attachments/assets/acfb1e7b-8da6-4fbb-9f4e-e4a5985fc884" />
+
+<img width="862" height="422" alt="image" src="https://github.com/user-attachments/assets/1d4d8e53-9713-4cb8-9c32-5493088cec65" />
+
+<img width="848" height="387" alt="image" src="https://github.com/user-attachments/assets/c1969a55-4ad0-4291-9dd7-8ae707ae3316" />
+
+<img width="823" height="534" alt="image" src="https://github.com/user-attachments/assets/f79db16a-a6ea-492d-a93f-04810ffa47eb" />
+
+<img width="774" height="370" alt="image" src="https://github.com/user-attachments/assets/8e5bd337-7b7a-46c9-bc54-e206ec5b193f" />
+
+<img width="940" height="471" alt="image" src="https://github.com/user-attachments/assets/8bfeeca3-4fa7-46bf-b8fe-d94c34187990" />
+
+En esta vista se observa el despliegue del stack tecnológico del proyecto O.I.E.M. conviviendo con el entorno de clase. Se han orquestado un total de 32 contenedores activos, garantizando el aislamiento mediante el direccionamiento de red oiem-network y la persistencia de datos a través de volúmenes dedicados. Se confirma el estado ‘Running’ de los servicios críticos de ingesta (Kafka), procesamiento (Spark), almacenamiento (Hadoop) y orquestación (NiFi).
+
+
+
+
+
+
+
+
 
