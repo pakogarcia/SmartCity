@@ -285,6 +285,7 @@ Una vez perfilados y limpios los datos en Apache NiFi, el flujo validado se ha e
 
 Para ello, se ha configurado el procesador `PublishKafka` haciendo uso de un **KafkaConnectionService**. Este enfoque moderno permite centralizar las credenciales y los *Bootstrap Servers* (`kafka-broker-1-oiem:9092`), garantizando una conexión segura, eficiente y reutilizable para futuros flujos de datos.
 
+
 ### 5.2. Tópics y Particionado
 Los datos limpios se publican en el topic **`telemetria-limpia`**, el cual ha sido previamente aprovisionado mediante **Infraestructura como Código (IaC)**. 
 
@@ -327,13 +328,19 @@ Para la explotación analítica profunda, se ha desarrollado un proceso Batch (`
 
 <img width="455" height="236" alt="image" src="https://github.com/user-attachments/assets/96b9854f-b944-43df-852e-286c6ba2cda2" />
 
+Para los propósitos de esta Prueba de Concepto (PoC) académica, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (.bat). Esto permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
+
+**Evolución hacia un entorno de Producción:**
+En un despliegue real para el Ayuntamiento, este flujo no requeriría intervención manual. La arquitectura está diseñada para integrarse con un orquestador de tareas de grado empresarial, siendo Apache Airflow el estándar propuesto.
 
 **Fases del proceso Gold:**
 1.  **Lectura Histórica**: Extracción de archivos comprimidos en formato **Parquet** desde la capa Silver de HDFS.
 2.  **Agregación**: Cruce de telemetría con los metadatos de los edificios (`espacios_montilla.csv`).
 3.  **KPI Estratégico**: Cálculo del **Índice de Derroche Energético** mediante la fórmula:
-    $$\text{Índice de Derroche} = \frac{\text{Consumo\_Total\_kWh}}{\text{Presencia\_Media} + 1}$$
-4.  **Persistencia**: El resultado se consolida diariamente en `/datalake/gold/resumen_diario` para su visualización en Grafana.
+
+<img width="326" height="74" alt="image" src="https://github.com/user-attachments/assets/0bde30d6-2546-49c1-ba42-3078a7b04484" />
+
+5.  **Persistencia**: El resultado se consolida diariamente en `/datalake/gold/resumen_diario` para su visualización en Grafana.
 
 ## 🚀 Instrucciones de Ejecución
 
@@ -387,6 +394,27 @@ En la captura hay dos columnas clave:
 
 * **La columna Size (El tamaño real):** Los archivos ocupan 4.48 KB, 4.55 KB, 6.35 KB, etc. Esto es gracias a que Spark los está guardando en formato Parquet y, además, los está comprimiendo (el nombre del archivo, pone .snappy.parquet, Snappy es un algoritmo de compresión ultra-eficiente).
 * **La columna Block Size (El bloque de Hadoop):** Aquí es donde pone 128 MB. Este no es el tamaño del archivo, sino el tamaño del "bloque" estándar de Hadoop. HDFS controla la capacidad lógica del bloque sea de 128 MB, solo se están ocupando los 4.48 KB reales. El número 128 MB es solo el límite que usa Hadoop para saber cuándo tiene que "cerrar" ese bloque y abrir un nuevo bloque de datos.
+
+
+## 8. Cumplimiento Normativo HDFS: MapReduce vs Apache Spark
+
+El ecosistema **O.I.E.M.** está construido sobre la base estándar de **Apache Hadoop**, lo que garantiza la compatibilidad total con el paradigma clásico de procesamiento distribuido: **MapReduce** y la gestión de recursos mediante **YARN**.
+
+A modo de demostración y cumplimiento normativo de la arquitectura, se ha desarrollado un Job clásico de MapReduce (archivo `mr_sensores.py`). Este trabajo implementa las fases de *mapper* y *reducer* para procesar los catálogos del Data Lake y realizar un conteo distribuido de la tipología de dispositivos IoT desplegados en el municipio.
+
+<img width="871" height="459" alt="image" src="https://github.com/user-attachments/assets/6a9089af-ddb3-459e-884d-0e2e28578ad3" />
+
+### 8.1. Justificación Arquitectónica: Por qué Spark sustituye a MapReduce en O.I.E.M.
+
+Aunque MapReduce es funcional y robusto, para el entorno de producción de este proyecto se ha tomado la decisión estratégica de delegar todo el procesamiento ETL (Streaming y Batch) a **Apache Spark**. La justificación técnica radica en la eficiencia del modelo de gestión de memoria:
+
+* **MapReduce (Hadoop Clásico):** Por diseño, MapReduce escribe resultados intermedios en el disco físico (HDFS) después de cada fase de mapeo y reducción. Esto genera un cuello de botella significativo debido a las operaciones de Entrada/Salida (I/O) masivas.
+* **Apache Spark:** Utiliza el procesamiento **In-Memory**, manteniendo los RDDs y DataFrames en la memoria RAM. Para un proyecto IoT como O.I.E.M., donde se calculan ventanas de tiempo en tiempo real y se realizan cruces complejos (JOINs) para obtener el "Índice de Derroche Energético", Spark es hasta **100 veces más rápido** que MapReduce.
+
+En consecuencia, MapReduce queda relegado en este proyecto como un motor de respaldo o para tareas batch de mantenimiento nocturno extremadamente pesadas, mientras que Spark asume el rol de **motor analítico principal**.
+
+
+
 
 
 
