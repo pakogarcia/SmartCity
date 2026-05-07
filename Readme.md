@@ -278,7 +278,93 @@ Se ha validado la correcta extracción inspeccionando los atributos de los *Flow
 <img width="903" height="377" alt="image" src="https://github.com/user-attachments/assets/b61881c8-db10-4bd5-9e2f-a240a95b8832" />
 
 
+## 5. Integración y Distribución mediante Apache Kafka
 
+### 5.1. Conexión NiFi-Kafka (Controller Services)
+Una vez perfilados y limpios los datos en Apache NiFi, el flujo validado se ha enrutado hacia un clúster de **Apache Kafka** para su distribución y almacenamiento temporal. 
+
+Para ello, se ha configurado el procesador `PublishKafka` haciendo uso de un **KafkaConnectionService**. Este enfoque moderno permite centralizar las credenciales y los *Bootstrap Servers* (`kafka-broker-1-oiem:9092`), garantizando una conexión segura, eficiente y reutilizable para futuros flujos de datos.
+
+### 5.2. Tópics y Particionado
+Los datos limpios se publican en el topic **`telemetria-limpia`**, el cual ha sido previamente aprovisionado mediante **Infraestructura como Código (IaC)**. 
+
+Este topic cuenta con las siguientes características técnicas:
+* **Particiones:** 3 particiones para permitir un consumo paralelo y escalable.
+* **Factor de Replicación:** 2, lo que garantiza la alta disponibilidad del sistema frente a posibles caídas de nodos.
+
+La validación a través de **Kafbat UI** confirma la correcta persistencia de los mensajes en tiempo real, finalizando con éxito la capa de ingesta del sistema **O.I.E.M.** y preparando el terreno para el análisis en la siguiente fase del proyecto.
+
+<img width="905" height="439" alt="image" src="https://github.com/user-attachments/assets/8b71eac8-4c0b-4239-b84b-d2fee7353d97" />
+
+
+Aquí tienes el **Tema 6** adaptado a Markdown. He puesto especial cuidado en resaltar los comandos de Docker en bloques de código independientes para que tu profesor pueda copiarlos y pegarlos fácilmente.
+
+---
+
+## 6. Procesamiento y Analítica con Apache Spark (PySpark)
+
+Para el motor de procesamiento del sistema O.I.E.M., se utiliza **Apache Spark 4.0.1** bajo el paradigma de **Structured Streaming** y procesamiento **Batch**. Spark actúa como el procesador central que transforma los datos en bruto de Kafka en conocimiento accionable para el ayuntamiento.
+
+### 6.1. Infraestructura del Clúster
+El despliegue se basa en un clúster distribuido real ejecutándose en contenedores Docker:
+* **`spark-master-oiem`**: El nodo maestro encargado de la orquestación.
+* **`spark-worker-1/2/3-oiem`**: Tres nodos trabajadores listos para procesar datos en paralelo.
+* **`spark-connect-oiem`**: Pasarela moderna para conexiones externas.
+
+
+### 6.2. Procesamiento ETL en Tiempo Real (Streaming)
+Spark se suscribe al topic `telemetria-limpia` de Kafka, tratando el flujo como una tabla infinita que crece continuamente. Durante este proceso, se aplica un esquema estructurado estricto (**StructType**) para garantizar la integridad de los datos.
+
+**Transformaciones clave en tiempo real:**
+* **Cálculo Económico (`gasto_euros`)**: Se multiplica el consumo eléctrico ($kWh$) por el coste unitario del edificio para que el análisis sea financiero.
+* **Categorización de Alertas (`estado_sensor`)**: Clasificación automática en "NORMAL", "ALTO" o "CRÍTICO" según umbrales predefinidos.
+* **Enriquecimiento Temporal**: Desglose del *timestamp* en columnas de `fecha`, `hora_del_dia` y `dia_semana` para facilitar comparaciones.
+
+<img width="998" height="537" alt="image" src="https://github.com/user-attachments/assets/075e7d26-8c69-4634-9acd-8e98d49d0760" />
+
+### 6.3. Procesamiento Batch y Capa Gold (Business Intelligence)
+Para la explotación analítica profunda, se ha desarrollado un proceso Batch (`spark_batch.py`) que genera la **Capa Gold** del Data Lake.
+
+<img width="455" height="236" alt="image" src="https://github.com/user-attachments/assets/96b9854f-b944-43df-852e-286c6ba2cda2" />
+
+
+**Fases del proceso Gold:**
+1.  **Lectura Histórica**: Extracción de archivos comprimidos en formato **Parquet** desde la capa Silver de HDFS.
+2.  **Agregación**: Cruce de telemetría con los metadatos de los edificios (`espacios_montilla.csv`).
+3.  **KPI Estratégico**: Cálculo del **Índice de Derroche Energético** mediante la fórmula:
+    $$\text{Índice de Derroche} = \frac{\text{Consumo\_Total\_kWh}}{\text{Presencia\_Media} + 1}$$
+4.  **Persistencia**: El resultado se consolida diariamente en `/datalake/gold/resumen_diario` para su visualización en Grafana.
+
+## 🚀 Instrucciones de Ejecución
+
+A continuación, se detallan los comandos necesarios para desplegar y ejecutar los trabajos de Spark en el clúster Docker.
+
+### A. Ejecución del Proceso Streaming
+Este proceso requiere inyectar las dependencias de conexión con Kafka.
+
+```bash
+# 1. Copiar el script al contenedor maestro
+docker cp spark_streaming.py spark-master-oiem:/opt/spark/spark_streaming.py
+
+# 2. Lanzar el trabajo al clúster (incluye paquete de Kafka)
+docker exec -it spark-master-oiem /opt/spark/bin/spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.1 /opt/spark/spark_streaming.py
+```
+
+### B. Ejecución del Proceso Batch (Capa Gold)
+Este proceso requiere el catálogo de espacios y el script de agregación.
+
+```bash
+# 1. Copiar el Catálogo de Espacios
+docker cp C:\BigDataAplicado\Proyecto_final_Montilla\02_Datos\espacios_montilla.csv spark-master-oiem:/opt/spark/espacios_montilla.csv
+
+# 2. Copiar el script de Batch
+docker cp spark_batch.py spark-master-oiem:/opt/spark/spark_batch.py
+ OJO OOOOO FALTA COPIAR A LOS WORKERS
+
+
+# 3. Lanzar el trabajo de generación de Capa Gold
+docker exec -it spark-master-oiem /opt/spark/bin/spark-submit /opt/spark/spark_batch.py
+```
 
 
 
