@@ -416,6 +416,107 @@ Aunque MapReduce es funcional y robusto, para el entorno de producción de este 
 
 En consecuencia, MapReduce queda relegado en este proyecto como un motor de respaldo o para tareas batch de mantenimiento nocturno extremadamente pesadas, mientras que Spark asume el rol de **motor analítico principal**.
 
+## 9. Capa de Servicio (Serving Layer): Integración Spark-PostgreSQL-Grafana
+
+En el diseño de la arquitectura **O.I.E.M.**, se abordó un desafío técnico habitual en los ecosistemas Big Data (Arquitectura Lambda): la herramienta de Business Intelligence (**Grafana**) está optimizada para consultar bases de datos relacionales o de series temporales, pero no interactúa de forma nativa con sistemas de archivos distribuidos como **HDFS** (donde reside nuestra Capa Gold en formato Parquet).
+
+Para solucionar esta brecha sin extraer archivos locales —lo cual rompería el paradigma distribuido—, se ha implementado una **Capa de Servicio (Serving Layer)** utilizando **PostgreSQL**.
+
+### El flujo de datos diseñado es el siguiente:
+
+* **Procesamiento:** Apache Spark lee el histórico masivo desde HDFS y calcula el **Índice de Derroche Energético**.
+* **Inyección (JDBC):** Mediante el driver oficial de PostgreSQL integrado en la sesión de Spark, el DataFrame resultante se escribe de forma automática y distribuida en el contenedor de PostgreSQL (`postgres-oiem`) utilizando la red interna de Docker (`oiem-network`).
+* **Visualización:** Grafana se conecta nativamente a PostgreSQL para consultar esta tabla consolidada, ofreciendo cuadros de mando en tiempo real con latencia de consulta milisegunda, aislando así el motor visual del motor de procesamiento pesado.
+
+## 10. Orquestación y Despliegue en Producción
+
+Para los propósitos de esta **Prueba de Concepto (PoC)** académica, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (`.bat`). Esta configuración permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
+
+### Evolución hacia un entorno de Producción
+En un despliegue real para el Ayuntamiento de Montilla, este flujo no requeriría intervención manual. La arquitectura está diseñada para integrarse con un orquestador de tareas de grado empresarial, siendo **Apache Airflow** el estándar propuesto. 
+
+Airflow permitiría definir un **Grafo Acíclico Dirigido (DAG)** que, de forma automatizada, realizaría las siguientes tareas:
+* **Ejecución Programada:** Lanzar el Job de Spark automáticamente cada madrugada (ej. 02:00 AM).
+* **Verificación de Integridad:** Comprobar la correcta escritura de los datos en PostgreSQL tras el procesamiento.
+* **Gestión de Errores:** Administrar alertas y reintentos automáticos en caso de fallos en la red o caída de nodos en el clúster.
+
+
+## 11. Visualización y Business Intelligence con Grafana
+
+La capa de visualización del proyecto **O.I.E.M.** se materializa en **Grafana**, la herramienta de observabilidad y Business Intelligence seleccionada para transformar los flujos de datos procesados en conocimiento accionable para el Ayuntamiento de Montilla. 
+
+Se han diseñado y desplegado **6 dashboards** complementarios que abarcan desde la capa de negocio hasta la capa de infraestructura profunda. Estos cubren el contexto meteorológico externo del municipio y el estado operativo en tiempo real de los **14 espacios municipales** monitorizados.
+
+### 11.1. Dashboard Principal: Smart City BI — Ayuntamiento de Montilla
+
+Este es el cuadro de mando central o "Dashboard Operativo", diseñado para ofrecer una visión panorámica y en tiempo real del estado del municipio. Su arquitectura visual está dividida en los 3 pilares estratégicos definidos para la Smart City:
+
+* **Pilar 1 - Eficiencia Energética y Ahorro Económico:** Muestra la **Huella de Carbono Emitida (kg CO₂)**, el consumo eléctrico total y el coste estimado en euros. Incluye además cruces gráficos de consumo eléctrico frente a la temperatura interior de los edificios.
+* **Pilar 2 - Seguridad y Mantenimiento Predictivo:** Agrupa la telemetría de sensores críticos, mostrando detecciones de **humo activas**, alertas de **inundación** y control de **presencia fuera de horario (PIR)**. Asimismo, monitoriza la infraestructura del propio clúster (temperatura en Sala RACK y niveles de ruido).
+* **Pilar 3 - Optimización de Recursos Humanos y Turismo:** Despliega métricas de afluencia en tiempo real y estadísticas de visitantes turísticos (Castillo, Museos, Oficina de Turismo). Incluye un **mapa de calor** para identificar los recintos más transitados y optimizar las rutas de limpieza.
+
+**Valor de Negocio:** Permite la toma de decisiones ágil y centralizada, transformando datos brutos de decenas de sensores en información procesable sobre consumo, seguridad y aforo.
+
+<img width="1091" height="543" alt="image" src="https://github.com/user-attachments/assets/5a4800f6-67c5-43fa-9810-f96baed0ff02" />
+
+
+### 11.2. Dashboard Analítico: Índice de Derroche Energético
+
+Este panel está enfocado puramente en la analítica de eficiencia y se alimenta directamente de la base de datos relacional **PostgreSQL**, actuando esta como **Serving Layer** (Capa de Servicio).
+
+* **Arquitectura de Datos (Procesamiento Batch):** A diferencia de los paneles en tiempo real de InfluxDB, la información de este dashboard no fluye directamente desde los sensores a la pantalla. Los datos se generan a través de un trabajo de procesamiento estructurado en **Batch** (ejecutado por Apache Spark). Este proceso programado lee la telemetría acumulada, calcula matemáticamente el **"Índice de Derroche"** (cruzando el consumo eléctrico contra la afluencia real de personas o el horario) y vuelca el resultado final en PostgreSQL. Por tanto, la visualización en Grafana requiere que este job haya sido ejecutado previamente para mostrar la auditoría del día anterior.
+* **Métricas Clave:** Presenta un ranking ordenado de los edificios municipales basándose en su "Índice de Derroche", mostrando tanto un gráfico de barras comparativo como la evolución temporal de este índice para cada instalación.
+* **Valor de Negocio:** Permite al Ayuntamiento auditar sus instalaciones de forma inteligente, identificando qué edificios presentan peores hábitos de consumo (como luces encendidas o climatización en recintos vacíos) independientemente del tamaño del edificio. Esto es vital para priorizar las futuras auditorías e inversiones energéticas donde el retorno sea mayor.
+
+<img width="1091" height="523" alt="image" src="https://github.com/user-attachments/assets/1f113971-6b0e-4179-b65e-eb8200508007" />
+
+### 11.3. Dashboard Ambiental: Tiempo en Montilla (Open-Meteo Live)
+
+Este cuadro de mando actúa como el contexto medioambiental de la ciudad, consumiendo datos en tiempo real de la **API de Open-Meteo**.
+
+* **Métricas Clave:** Monitoriza variables críticas como la temperatura exterior, sensación térmica, humedad relativa, cobertura nubosa, milímetros de precipitación, velocidad y ráfagas del viento, índice UV y energía potencial convectiva (CAPE).
+* **Valor Técnico:** Es fundamental para alimentar los modelos predictivos y justificar el comportamiento de los algoritmos de simulación. Por ejemplo, permite automatizar el incremento de iluminación artificial en días con alta cobertura nubosa o el ajuste de aforos ante avisos por precipitación.
+
+<img width="1091" height="548" alt="image" src="https://github.com/user-attachments/assets/3757306b-5df2-46c9-838c-03f13798c910" />
+
+### 11.4. Dashboard de Infraestructura: Observabilidad Apache Kafka (KRaft)
+
+Diseñado para el equipo de Ingeniería de Datos, este panel monitoriza la salud de la capa de mensajería y *buffering* del proyecto.
+
+* **Métricas Clave:** Controla los *Active Brokers* y *Active Controllers* para asegurar la alta disponibilidad del clúster. Monitoriza el *Throughput* global (Bytes in/out), el número de mensajes entrantes por segundo y vigila alertas críticas como las particiones *Offline* o sub-replicadas.
+* **Valor Técnico:** Su métrica estrella es el **"Retraso de los Consumidores (Consumer Lag)"**, que permite detectar si el motor de procesamiento (Spark) se está quedando atrás respecto a la velocidad de ingesta de los sensores, evitando cuellos de botella.
+
+<img width="1091" height="501" alt="image" src="https://github.com/user-attachments/assets/53d6f027-0346-4feb-a74a-c50bf067f417" />
+
+### 11.5. Dashboard de Infraestructura: Observabilidad Apache Spark
+
+Monitoriza el rendimiento del motor de procesamiento distribuido (**Capa Compute**).
+
+* **Métricas Clave:** Muestra el número de *Workers* activos enviando *heartbeats*, el total de núcleos de CPU (*Cores*) consumidos a nivel global y la RAM reservada por los ejecutores.
+* **Valor Técnico:** Incluye gráficas de **"Uso de CPU y RAM por Worker"**, lo cual es indispensable para detectar problemas de **Data Skew** (desbalanceo de datos) o verificar si un nodo específico está asumiendo más carga que el resto.
+
+<img width="1091" height="535" alt="image" src="https://github.com/user-attachments/assets/7b20f719-8bfe-4906-bfa7-145d0b606f23" />
+
+### 11.6. Dashboard de Infraestructura: Observabilidad Hadoop HDFS
+
+Supervisa la capa de almacenamiento persistente o **Data Lake** (Capa Cold/Batch).
+
+* **Métricas Clave:** Vigila la salud de los **DataNodes**, el estado del **Secondary NameNode** (vital para los Checkpoints) y alerta sobre posibles "Bloques Perdidos" que implicarían corrupción de datos. También visualiza la capacidad total usada del **HDFS** y la evolución de los metadatos (ficheros y bloques).
+* **Valor Técnico:** Garantiza la integridad a largo plazo del histórico de la Smart City, asegurando que la memoria **JVM** de los nodos de datos y el espacio en disco operan dentro de márgenes seguros para el futuro entrenamiento de algoritmos de **Inteligencia Artificial**.
+
+<img width="1091" height="557" alt="image" src="https://github.com/user-attachments/assets/8a02ce02-3640-410a-a61b-e8528439b246" />
+
+### 11.7. Dashboard Estratégico: Análisis Histórico Energético y Climático
+
+Este cuadro de mando representa la cúspide analítica del proyecto **O.I.E.M.**, alejándose de la monitorización en tiempo real para centrarse en el **"Cold Data"** y la inteligencia de negocio a largo plazo (**Business Intelligence puro**). Está diseñado específicamente para la gerencia y la alcaldía.
+
+* **Estructura Analítica:** El cuadro de mando está compuesto por una **"Trinidad Temporal"**, dividiendo el análisis en tres paneles interconectados que muestran la misma información con distinta granularidad: Evolución Mensual (macrotendencia global), Evolución Semanal y Evolución Diaria (detalle granular).
+* **Métricas Clave:** Cruza el **Consumo Eléctrico General** de la ciudad (representado en bloques/barras acumulativas) contra la **Temperatura Ambiente** exterior (representada mediante una línea de tendencia continua superpuesta).
+* **Valor de Negocio:** Permite a la administración pública responder a preguntas estratégicas basadas en el histórico. Ayuda a visualizar el impacto de la estacionalidad (ej. cómo las olas de calor disparan el gasto en climatización). Es la herramienta definitiva para justificar presupuestos anuales, anticipar facturas eléctricas y medir el éxito de las políticas de ahorro energético.
+* **Valor Técnico:** A nivel de arquitectura, este panel demuestra la potencia del lenguaje **Flux de InfluxDB**, utilizando funciones avanzadas de agrupación temporal (`aggregateWindow` con parámetros de `1mo`, `1w` y `1d`). Además, en Grafana se emplean técnicas de **Overrides** (Anulaciones) para combinar diferentes representaciones visuales (Líneas y Barras) sobre un **doble eje Y independiente**, permitiendo comparar métricas con escalas dispares (Celsius frente a kWh).
+
+<img width="1091" height="554" alt="image" src="https://github.com/user-attachments/assets/e39ec482-cfe7-46ac-ace8-6ed5064ab6fa" />
+
 
 
 
