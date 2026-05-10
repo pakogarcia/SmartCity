@@ -91,6 +91,7 @@ La misión de BI se centra en 3 pilares estratégicos (KPIs):
 1.  **Eficiencia Energética y Ahorro Económico:** Cruzar datos de presencia con temperatura, luz y consumo eléctrico, junto con API de tiempo real.
     * *Conocimiento:* Detectar gasto innecesario (ej. luces encendidas sin presencia) para reducir la huella de carbono.
     * *Conocimiento:* El ahorro potencial mediante mejoras en aislamiento y ventanas puede oscilar entre el **30% y el 50%**.
+    * *Conocimiento Estratégico*: Identificar patrones estacionales mediante el análisis histórico. La correlación entre picos térmicos externos y el consumo en climatización permite anticipar la facturación eléctrica mensual y auditar el éxito de las políticas de ahorro implantadas a largo plazo.
 2.  **Seguridad y Mantenimiento Predictivo:** Monitorización de humo, agua y presencia fuera de horario.
     * *Conocimiento:* Alertas tempranas de incendios, fugas de agua en fines de semana e intrusiones.
 3.  **Optimización de Recursos Humanos:** Analizar mapas de presencia y calidad del aire (CO2).
