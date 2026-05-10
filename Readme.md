@@ -1,3 +1,5 @@
+
+https://github.com/user-attachments/assets/43d76ed0-527d-4818-a2c6-5ee03ff9da78
 # Big Data Aplicado
 ## Proyecto Final
 
@@ -534,6 +536,32 @@ Actúa como un **índice interactivo** que mapea y redirige el tráfico hacia lo
 
 ### Valor Técnico y Operativo
 Este portal elimina la **fricción operativa** de tener que memorizar o gestionar marcadores para más de 10 puertos diferentes (ej. 8089, 8443, 8086, etc.). Centraliza la administración del clúster y profesionaliza la entrega del proyecto al ofrecer una interfaz unificada de gestión.
+
+## 13. Videos demostrativos del proceso.
+
+### Despliegue de la estructura en Docker Compose
+
+https://github.com/user-attachments/assets/4de80d79-b55d-477f-8575-f6afe5b69751
+
+### Ingesta de datos y preprocesamiento
+
+https://github.com/user-attachments/assets/847f0066-cb5b-4b0a-adc2-29589023d7e6
+
+### Representación en Grafana 
+
+https://github.com/user-attachments/assets/82a2d45c-93a2-4045-87c7-03b59ca51a33
+
+### Trabajo en batch para nuevo cálculo de BI
+
+https://github.com/user-attachments/assets/dfa9ab54-147f-4909-bd36-594fe7ee88c4
+
+### 
+
+### Web de acceso a la infraestructura
+
+https://github.com/user-attachments/assets/f980c3db-44d0-4c38-841e-b1950b4fdb18
+
+
 
 
 
