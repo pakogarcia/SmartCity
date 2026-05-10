@@ -1,5 +1,3 @@
-
-https://github.com/user-attachments/assets/43d76ed0-527d-4818-a2c6-5ee03ff9da78
 # Big Data Aplicado
 ## Proyecto Final
 
