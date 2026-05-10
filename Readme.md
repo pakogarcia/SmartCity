@@ -517,6 +517,25 @@ Este cuadro de mando representa la cúspide analítica del proyecto **O.I.E.M.**
 
 <img width="1091" height="554" alt="image" src="https://github.com/user-attachments/assets/e39ec482-cfe7-46ac-ace8-6ed5064ab6fa" />
 
+## 12. Developer Portal: Centro de Mando O.I.E.M.
+
+Para unificar el acceso a la extensa infraestructura desplegada y mejorar la **Developer Experience (DX)**, se ha diseñado y programado un portal web estático que actúa como punto de entrada centralizado a todo el ecosistema de la Smart City.
+
+### Arquitectura y Diseño
+El portal es una **"Landing Page de Infraestructura"** construida en un único archivo (**HTML5 y CSS3 nativo**). Presenta un diseño moderno en modo oscuro (*dark mode*), es completamente responsivo y no utiliza dependencias externas pesadas, garantizando una carga instantánea.
+
+### Funcionalidad
+Actúa como un **índice interactivo** que mapea y redirige el tráfico hacia los distintos puertos expuestos por el proxy **Traefik** y los contenedores Docker locales. Desde este Centro de Mando, el equipo de ingeniería puede acceder con un solo clic a las diferentes capas del sistema:
+
+* **Capa de Orquestación e Ingesta:** Traefik (Proxy) y Apache NiFi.
+* **Capa de Mensajería y Procesamiento:** Kafbat UI (Broker) y Apache Spark (Workers).
+* **Capa de Almacenamiento:** Hadoop NameNode, Hadoop YARN e InfluxDB.
+* **Capa de Observabilidad:** Grafana, Prometheus y Portainer.
+
+### Valor Técnico y Operativo
+Este portal elimina la **fricción operativa** de tener que memorizar o gestionar marcadores para más de 10 puertos diferentes (ej. 8089, 8443, 8086, etc.). Centraliza la administración del clúster y profesionaliza la entrega del proyecto al ofrecer una interfaz unificada de gestión.
+
+
 
 
 
