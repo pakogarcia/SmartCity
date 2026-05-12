@@ -1,0 +1,12 @@
+
+# Proyecto O.I.E.M. - Smart City Montilla
+# Dependencias de Python
+
+# --- Core del Simulador IoT ---
+requests==2.31.0      # Para consultar la API de Open-Meteo y enviar los JSON a Apache NiFi
+pandas==2.2.0         # Para cargar y recorrer el catálogo de sensores/edificios
+
+# --- Procesamiento Distribuido ---
+pyspark==3.5.0        # Necesario para los scripts de Spark Streaming y Batch
+grpcio==1.62.0        # Requisito de red para que funcione Spark Connect (Cliente-Servidor)
+grpcio-status==1.62.0 # Requisito adicional para la gestión de errores de Spark Connect
