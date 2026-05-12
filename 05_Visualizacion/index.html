@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Arquitectura O.I.E.M.</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --hover-accent: #0ea5e9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2), 0 0 15px rgba(56, 189, 248, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--accent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: var(--accent);
+            width: 40px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .url {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-top: 5px;
+            font-family: monospace;
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-top: auto;
+        }
+
+        /* Colores específicos de marca */
+        .card.nifi:hover, .card.nifi:hover .icon { border-color: #16a085; color: #16a085; }
+        .card.nifi::before { background-color: #16a085; }
+        
+        .card.grafana:hover, .card.grafana:hover .icon { border-color: #f39c12; color: #f39c12; }
+        .card.grafana::before { background-color: #f39c12; }
+
+        .card.kafka:hover, .card.kafka:hover .icon { border-color: #d35400; color: #d35400; }
+        .card.kafka::before { background-color: #d35400; }
+
+        .card.spark:hover, .card.spark:hover .icon { border-color: #e67e22; color: #e67e22; }
+        .card.spark::before { background-color: #e67e22; }
+
+        .card.hadoop:hover, .card.hadoop:hover .icon { border-color: #f1c40f; color: #f1c40f; }
+        .card.hadoop::before { background-color: #f1c40f; }
+        
+        .card.prometheus:hover, .card.prometheus:hover .icon { border-color: #e74c3c; color: #e74c3c; }
+        .card.prometheus::before { background-color: #e74c3c; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Centro de Mando O.I.E.M.</h1>
+        <p>Plataforma de Arquitectura de Datos y Smart City - Montilla</p>
+    </div>
+
+    <div class="grid">
+        <a href="http://localhost:8089" target="_blank" class="card">
+            <div class="card-header">
+                <i class="fa-solid fa-network-wired icon"></i>
+                <div>
+                    <h2 class="title">Traefik (Proxy)</h2>
+                    <div class="url">http://localhost:8089</div>
+                </div>
+            </div>
+            <p class="description">El enrutador central que gestiona todo el tráfico de la Smart City.</p>
+        </a>
+
+        <a href="https://localhost:8443/nifi" target="_blank" class="card nifi">
+            <div class="card-header">
+                <i class="fa-solid fa-droplet icon"></i>
+                <div>
+                    <h2 class="title">Apache NiFi</h2>
+                    <div class="url">https://localhost:8443/nifi</div>
+                </div>
+            </div>
+            <p class="description">La herramienta gráfica de ingesta de datos IoT. (Requiere Login)</p>
+        </a>
+
+        <a href="http://kafka.localhost" target="_blank" class="card kafka">
+            <div class="card-header">
+                <i class="fa-solid fa-envelope-open-text icon"></i>
+                <div>
+                    <h2 class="title">Kafbat UI (Kafka)</h2>
+                    <div class="url">http://kafka.localhost</div>
+                </div>
+            </div>
+            <p class="description">Los Topics por donde viajarán los mensajes de los sensores en tiempo real.</p>
+        </a>
+
+        <a href="http://spark.localhost" target="_blank" class="card spark">
+            <div class="card-header">
+                <i class="fa-solid fa-bolt icon"></i>
+                <div>
+                    <h2 class="title">Apache Spark</h2>
+                    <div class="url">http://spark.localhost</div>
+                </div>
+            </div>
+            <p class="description">Nuestros 3 Workers (optimizados para Ryzen) listos para procesar datos.</p>
+        </a>
+
+        <a href="http://namenode.localhost" target="_blank" class="card hadoop">
+            <div class="card-header">
+                <i class="fa-solid fa-hard-drive icon"></i>
+                <div>
+                    <h2 class="title">Hadoop NameNode</h2>
+                    <div class="url">http://namenode.localhost</div>
+                </div>
+            </div>
+            <p class="description">El estado de salud de nuestro "Data Lake" y los discos duros virtuales.</p>
+        </a>
+
+        <a href="http://yarn.localhost" target="_blank" class="card hadoop">
+            <div class="card-header">
+                <i class="fa-solid fa-microchip icon"></i>
+                <div>
+                    <h2 class="title">Hadoop YARN</h2>
+                    <div class="url">http://yarn.localhost</div>
+                </div>
+            </div>
+            <p class="description">El cerebro que reparte la memoria RAM cuando lancemos tareas masivas.</p>
+        </a>
+
+        <a href="http://localhost:8086" target="_blank" class="card">
+            <div class="card-header">
+                <i class="fa-solid fa-chart-line icon"></i>
+                <div>
+                    <h2 class="title">InfluxDB</h2>
+                    <div class="url">http://localhost:8086</div>
+                </div>
+            </div>
+            <p class="description">Base de datos TSDB ultrarrápida que sirve métricas a los paneles en vivo.</p>
+        </a>
+
+        <a href="http://grafana.localhost" target="_blank" class="card grafana">
+            <div class="card-header">
+                <i class="fa-solid fa-chart-pie icon"></i>
+                <div>
+                    <h2 class="title">Grafana</h2>
+                    <div class="url">http://localhost:3000/</div>
+                </div>
+            </div>
+            <p class="description">El panel de control técnico para monitorizar y visualizar la ciudad.</p>
+        </a>
+
+        <a href="http://prometheus.localhost" target="_blank" class="card prometheus">
+            <div class="card-header">
+                <i class="fa-solid fa-fire icon"></i>
+                <div>
+                    <h2 class="title">Prometheus</h2>
+                    <div class="url">http://prometheus.localhost</div>
+                </div>
+            </div>
+            <p class="description">El motor que extrae las métricas vitales (CPU, memoria, latencia) del clúster.</p>
+        </a>
+
+        <a href="http://portainer.localhost" target="_blank" class="card">
+            <div class="card-header">
+                <i class="fa-brands fa-docker icon"></i>
+                <div>
+                    <h2 class="title">Portainer</h2>
+                    <div class="url">http://portainer.localhost</div>
+                </div>
+            </div>
+            <p class="description">Visión general de los contenedores Docker por si hay que reiniciar alguno.</p>
+        </a>
+
+    </div>
+
+</body>
+</html>
