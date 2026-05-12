@@ -365,15 +365,14 @@ Este proceso requiere el catálogo de espacios y el script de agregación.
 
 ```bash
 # 1. Copiar el Catálogo de Espacios
-docker cp C:\BigDataAplicado\Proyecto_final_Montilla\02_Datos\espacios_montilla.csv spark-master-oiem:/opt/spark/espacios_montilla.csv
+docker cp espacios_montilla.csv spark-master-oiem:/opt/spark/espacios_montilla.csv
+docker cp espacios_montilla.csv spark-worker-1-oiem:/opt/spark/espacios_montilla.csv
 
 # 2. Copiar el script de Batch
 docker cp spark_batch.py spark-master-oiem:/opt/spark/spark_batch.py
- OJO OOOOO FALTA COPIAR A LOS WORKERS
 
-
-# 3. Lanzar el trabajo de generación de Capa Gold
-docker exec -it spark-master-oiem /opt/spark/bin/spark-submit /opt/spark/spark_batch.py
+# 3. Lanzando calculo de Indice de Derroche e Inyeccion en PostgreSQL
+docker exec -it spark-master-oiem /opt/spark/bin/spark-submit --packages org.postgresql:postgresql:42.6.0 /opt/spark/spark_batch.py
 ```
 
 ## 7. Almacenamiento en HDFS
@@ -560,7 +559,8 @@ https://github.com/user-attachments/assets/dfa9ab54-147f-4909-bd36-594fe7ee88c4
 https://github.com/user-attachments/assets/f980c3db-44d0-4c38-841e-b1950b4fdb18
 
 
-
+### Preparación del Entorno Python (Simulador):
+Antes de arrancar el simulador de sensores, es necesario instalar las dependencias de Python. Se recomienda usar un entorno virtual (venv).
 
 
 
