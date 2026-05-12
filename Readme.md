@@ -115,7 +115,7 @@ Se utiliza **Spark** para dos caminos de procesamiento simultáneos:
 #### Procesamiento en Streaming (Spark Structured Streaming API)
 * **Extracción:** Lectura directa de topics de Kafka.
 * **Transformación:** Limpieza de nulos y agrupación en ventanas de tiempo (medias móviles de 5 min).
-* **Carga y Conocimiento:** Reglas de negocio en tiempo real. Emisión de alertas críticas a Grafana (ej. humo detected).
+* **Carga y Conocimiento:** Reglas de negocio en tiempo real. Emisión de alertas críticas a Grafana (ej. humo detectado).
 
 #### Procesamiento en Batch (Spark SQL / DataFrame API)
 * **Extracción:** Lectura de datos históricos masivos de HDFS.
@@ -132,7 +132,7 @@ Se ha seleccionado **Apache NiFi** para complementar el stack. Mientras Spark pr
     * **Misión:** Recolectar la realidad física y empaquetar en JSON con Timestamp ISO.
 2.  **Capa de Ingesta y Control de Calidad**
     * **Componente:** Apache NiFi.
-    * **Misión:** Actuar como "filtro inteligente", extrayendo variables y separando datos válidos de corrompidos.
+    * **Misión:** Actuar como "filtro inteligente", extrayendo variables y separando datos válidos de corruptos.
 3.  **Capa de Encolado y Distribución**
     * **Componente:** Apache Kafka.
     * **Misión:** Sistema nervioso central. Retiene datos en el topic `telemetria-limpia` asegurando alta disponibilidad.
@@ -300,9 +300,6 @@ La validación a través de **Kafbat UI** confirma la correcta persistencia de l
 
 <img width="905" height="439" alt="image" src="https://github.com/user-attachments/assets/8b71eac8-4c0b-4239-b84b-d2fee7353d97" />
 
-
-Aquí tienes el **Tema 6** adaptado a Markdown. He puesto especial cuidado en resaltar los comandos de Docker en bloques de código independientes para que tu profesor pueda copiarlos y pegarlos fácilmente.
-
 ---
 
 ## 6. Procesamiento y Analítica con Apache Spark (PySpark)
@@ -313,7 +310,7 @@ Para el motor de procesamiento del sistema O.I.E.M., se utiliza **Apache Spark 4
 El despliegue se basa en un clúster distribuido real ejecutándose en contenedores Docker:
 * **`spark-master-oiem`**: El nodo maestro encargado de la orquestación.
 * **`spark-worker-1/2/3-oiem`**: Tres nodos trabajadores listos para procesar datos en paralelo.
-* **`spark-connect-oiem`**: Pasarela moderna para conexiones externas.
+* **`spark-connect-oiem`**: Pasarela para conexiones externas.
 
 
 ### 6.2. Procesamiento ETL en Tiempo Real (Streaming)
@@ -331,7 +328,7 @@ Para la explotación analítica profunda, se ha desarrollado un proceso Batch (`
 
 <img width="455" height="236" alt="image" src="https://github.com/user-attachments/assets/96b9854f-b944-43df-852e-286c6ba2cda2" />
 
-Para los propósitos de esta Prueba de Concepto (PoC) académica, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (.bat). Esto permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
+Para los propósitos de esta Prueba de Concepto, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (.bat). Esto permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
 
 **Evolución hacia un entorno de Producción:**
 En un despliegue real para el Ayuntamiento, este flujo no requeriría intervención manual. La arquitectura está diseñada para integrarse con un orquestador de tareas de grado empresarial, siendo Apache Airflow el estándar propuesto.
@@ -417,8 +414,6 @@ Aunque MapReduce es funcional y robusto, para el entorno de producción de este 
 * **MapReduce (Hadoop Clásico):** Por diseño, MapReduce escribe resultados intermedios en el disco físico (HDFS) después de cada fase de mapeo y reducción. Esto genera un cuello de botella significativo debido a las operaciones de Entrada/Salida (I/O) masivas.
 * **Apache Spark:** Utiliza el procesamiento **In-Memory**, manteniendo los RDDs y DataFrames en la memoria RAM. Para un proyecto IoT como O.I.E.M., donde se calculan ventanas de tiempo en tiempo real y se realizan cruces complejos (JOINs) para obtener el "Índice de Derroche Energético", Spark es hasta **100 veces más rápido** que MapReduce.
 
-En consecuencia, MapReduce queda relegado en este proyecto como un motor de respaldo o para tareas batch de mantenimiento nocturno extremadamente pesadas, mientras que Spark asume el rol de **motor analítico principal**.
-
 ## 9. Capa de Servicio (Serving Layer): Integración Spark-PostgreSQL-Grafana
 
 En el diseño de la arquitectura **O.I.E.M.**, se abordó un desafío técnico habitual en los ecosistemas Big Data (Arquitectura Lambda): la herramienta de Business Intelligence (**Grafana**) está optimizada para consultar bases de datos relacionales o de series temporales, pero no interactúa de forma nativa con sistemas de archivos distribuidos como **HDFS** (donde reside nuestra Capa Gold en formato Parquet).
@@ -448,7 +443,7 @@ Airflow permitiría definir un **Grafo Acíclico Dirigido (DAG)** que, de forma 
 
 La capa de visualización del proyecto **O.I.E.M.** se materializa en **Grafana**, la herramienta de observabilidad y Business Intelligence seleccionada para transformar los flujos de datos procesados en conocimiento accionable para el Ayuntamiento de Montilla. 
 
-Se han diseñado y desplegado **6 dashboards** complementarios que abarcan desde la capa de negocio hasta la capa de infraestructura profunda. Estos cubren el contexto meteorológico externo del municipio y el estado operativo en tiempo real de los **14 espacios municipales** monitorizados.
+Se han diseñado y desplegado **7 dashboards** complementarios que abarcan desde la capa de negocio hasta la capa de infraestructura profunda. Estos cubren el contexto meteorológico externo del municipio y el estado operativo en tiempo real de los **14 espacios municipales** monitorizados.
 
 ### 11.1. Dashboard Principal: Smart City BI — Ayuntamiento de Montilla
 
@@ -511,9 +506,9 @@ Supervisa la capa de almacenamiento persistente o **Data Lake** (Capa Cold/Batch
 
 ### 11.7. Dashboard Estratégico: Análisis Histórico Energético y Climático
 
-Este cuadro de mando representa la cúspide analítica del proyecto **O.I.E.M.**, alejándose de la monitorización en tiempo real para centrarse en el **"Cold Data"** y la inteligencia de negocio a largo plazo (**Business Intelligence puro**). Está diseñado específicamente para la gerencia y la alcaldía.
+Este cuadro de mando representa un análisis importante del proyecto **O.I.E.M.** (**Business Intelligence puro**).
 
-* **Estructura Analítica:** El cuadro de mando está compuesto por una **"Trinidad Temporal"**, dividiendo el análisis en tres paneles interconectados que muestran la misma información con distinta granularidad: Evolución Mensual (macrotendencia global), Evolución Semanal y Evolución Diaria (detalle granular).
+* **Estructura Analítica:** El cuadro de mando está compuesto por una **"Trinidad Temporal"**, dividiendo el análisis en tres paneles interconectados que muestran la misma información con distinta granularidad: Evolución Mensual, Evolución Semanal y Evolución Diaria (detalle granular).
 * **Métricas Clave:** Cruza el **Consumo Eléctrico General** de la ciudad (representado en bloques/barras acumulativas) contra la **Temperatura Ambiente** exterior (representada mediante una línea de tendencia continua superpuesta).
 * **Valor de Negocio:** Permite a la administración pública responder a preguntas estratégicas basadas en el histórico. Ayuda a visualizar el impacto de la estacionalidad (ej. cómo las olas de calor disparan el gasto en climatización). Es la herramienta definitiva para justificar presupuestos anuales, anticipar facturas eléctricas y medir el éxito de las políticas de ahorro energético.
 * **Valor Técnico:** A nivel de arquitectura, este panel demuestra la potencia del lenguaje **Flux de InfluxDB**, utilizando funciones avanzadas de agrupación temporal (`aggregateWindow` con parámetros de `1mo`, `1w` y `1d`). Además, en Grafana se emplean técnicas de **Overrides** (Anulaciones) para combinar diferentes representaciones visuales (Líneas y Barras) sobre un **doble eje Y independiente**, permitiendo comparar métricas con escalas dispares (Celsius frente a kWh).
@@ -525,7 +520,7 @@ Este cuadro de mando representa la cúspide analítica del proyecto **O.I.E.M.**
 Para unificar el acceso a la extensa infraestructura desplegada y mejorar la **Developer Experience (DX)**, se ha diseñado y programado un portal web estático que actúa como punto de entrada centralizado a todo el ecosistema de la Smart City.
 
 ### Arquitectura y Diseño
-El portal es una **"Landing Page de Infraestructura"** construida en un único archivo (**HTML5 y CSS3 nativo**). Presenta un diseño moderno en modo oscuro (*dark mode*), es completamente responsivo y no utiliza dependencias externas pesadas, garantizando una carga instantánea.
+El portal es una **"Landing Page de Infraestructura"** construida en un único archivo (**HTML5 y CSS3 nativo**). 
 
 ### Funcionalidad
 Actúa como un **índice interactivo** que mapea y redirige el tráfico hacia los distintos puertos expuestos por el proxy **Traefik** y los contenedores Docker locales. Desde este Centro de Mando, el equipo de ingeniería puede acceder con un solo clic a las diferentes capas del sistema:
