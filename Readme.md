@@ -564,6 +564,9 @@ https://github.com/user-attachments/assets/f980c3db-44d0-4c38-841e-b1950b4fdb18
 
 ### Preparación del Entorno Python (Simulador):
 * Antes de arrancar el simulador de sensores, es necesario instalar las dependencias de Python. Se recomienda usar un entorno virtual (venv).
+  ```bash
+  pip install -r requirements.txt
+  
 * Descargar Plugins y Datos de Configuración (.jar)
 
 ¡Importante! Para mantener el repositorio ligero y seguir las buenas prácticas de Git, los binarios pesados (como los conectores .jar de Kafka Connect y los datos de estado de NiFi) se alojan externamente.
