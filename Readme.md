@@ -384,9 +384,9 @@ Para la persistencia de datos a largo plazo, se ha configurado Apache Spark para
 * **Formato Parquet:** Se ha sustituido el uso de JSON/CSV por Parquet, un formato de almacenamiento por columnas y comprimido. Es ideal para herramientas de **Business Intelligence**, ya que permite realizar búsquedas y agregaciones de forma ultrarrápida.
 * **Particionado Dinámico:** Spark crea automáticamente una estructura de carpetas basada en la columna `fecha` extraída durante el proceso ETL. Esto permite que las consultas posteriores solo lean los directorios necesarios, ahorrando recursos de computación.
 * **Mecanismo de Trigger:** Para evitar el problema de los "archivos pequeños" (*small files problem*), se ha configurado un disparador temporal para acumular datos en memoria y escribirlos en un único archivo cada 15 segundos:
-    ```python
+    ```
     .trigger(processingTime="15 seconds")
-    
+    ``` 
 
 <img width="959" height="487" alt="image" src="https://github.com/user-attachments/assets/081f346b-9f52-4d27-8dca-df310c5121f2" />
 
@@ -406,7 +406,7 @@ A modo de demostración y cumplimiento normativo de la arquitectura, se ha desar
 
 <img width="871" height="459" alt="image" src="https://github.com/user-attachments/assets/6a9089af-ddb3-459e-884d-0e2e28578ad3" />
 
-```bash
+```
 python mr_sensores.py ./catalogo_sensores.csv
 ```
 
@@ -564,8 +564,9 @@ https://github.com/user-attachments/assets/f980c3db-44d0-4c38-841e-b1950b4fdb18
 
 ### Preparación del Entorno Python (Simulador):
 * Antes de arrancar el simulador de sensores, es necesario instalar las dependencias de Python. Se recomienda usar un entorno virtual (venv).
-  ```bash
+  ```
   pip install -r requirements.txt
+  ```
   
 * Descargar Plugins y Datos de Configuración (.jar)
 
@@ -577,9 +578,13 @@ Instrucción: Descarga el archivo, descomprímelo y coloca las carpetas (kafka_c
 
 <img width="233" height="94" alt="image" src="https://github.com/user-attachments/assets/d1d3fad5-88e3-4382-9d54-c0396ec36a2d" />
 
+* Levantar la Infraestructura
 
-
-
+Navega a la carpeta de infraestructura y levanta los 32 contenedores en segundo plano:
+```
+cd 01_Infraestructura
+docker-compose up -d
+```
 
 
 
