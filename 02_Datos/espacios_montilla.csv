@@ -1,0 +1,15 @@
+ID_ESPACIO;SERVICIO;DIRECCION;TIPO_EDIFICIO;PLANTA;METROS_CUADRADOS;AFORO_MAXIMO;PERSONAL_FIJO;CATEGORIA_BI;PRIORIDAD_ALERTA;HORA_APERTURA;HORA_CIERRE;TELEFONO;CORREO;LATITUD;LONGITUD;COSTO_KWH
+LOC_001;ATENCIÓN AL CIUDADANO;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Baja;120;40;5;Atención Público;Media;08:00;15:00;957650150;atencionciudadano@montilla.es;37.5865;-4.6392;0.15
+LOC_002;CONSUMO Y COMERCIO;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Baja;40;10;3;Atención Público;Media;08:00;15:00;957650150;omic@montilla.es;37.5865;-4.6392;0.15
+LOC_003;INTERVENCIÓN Y HACIENDA;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Primera;150;20;10;Administrativo;Media;08:00;15:00;957650150;intervencion@montilla.es;37.5865;-4.6392;0.15
+LOC_004;INFORMÁTICA Y CPD;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Primera;45;5;3;Infraestructura Crítica;Alta;08:00;15:00;957650750;informatica@montilla.es;37.5865;-4.6392;0.15
+LOC_005;RECURSOS HUMANOS;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Primera;60;10;5;Administrativo;Media;08:00;15:00;957650150;personal@montilla.es;37.5865;-4.6392;0.15
+LOC_006;ALCALDÍA;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Segunda;70;15;4;Institucional;Alta;08:00;15:00;957650150;secretariaalcaldia@montilla.es;37.5865;-4.6392;0.15
+LOC_007;ARCHIVO MUNICIPAL;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Administrativo;Sótano;200;5;1;Almacenamiento Crítico;Crítica;08:00;15:00;957650150;archivo@montilla.es;37.5865;-4.6392;0.15
+LOC_008;OFICINAS SENPA;SENPA (Avda. de Málaga);Administrativo;Baja;100;20;6;Administrativo;Media;08:00;15:00;957650000;senpa@montilla.es;37.5821;-4.6415;0.15
+LOC_009;CASTILLO DE MONTILLA;Castillo (c/ Iglesia s/n);Patrimonio Histórico;Única;800;200;4;Patrimonio Crítico;Crítica;10:00;19:00;957652462;turismo@montilla.es;37.5843;-4.6381;0.15
+LOC_010;OFICINA DE TURISMO;Castillo (c/ Iglesia s/n);Patrimonio Histórico;Única;50;15;2;Atención Público;Media;10:00;19:00;957652311;turismo@montilla.es;37.5843;-4.6381;0.15
+LOC_011;CASA DE LAS AGUAS;Plaza de Ángel Sisternes s/n;Museo;Única;400;50;3;Patrimonio Crítico;Crítica;10:00;14:00;957651000;casadelasaguas@montilla.es;37.5880;-4.6360;0.15
+LOC_012;MUSEO GARNELO;Plaza de Ángel Sisternes s/n;Museo;Única;300;40;2;Patrimonio Crítico;Crítica;10:00;14:00;957651001;museogarnelo@montilla.es;37.5880;-4.6360;0.15
+LOC_013;MUSEO HISTÓRICO MUNICIPAL;c/ San Juan de Dios s/n;Museo;Única;250;30;2;Patrimonio Crítico;Crítica;09:00;14:00;957651002;museohistorico@montilla.es;37.5872;-4.6375;0.15
+LOC_014;SALA RACK Y CPD;AYUNTAMIENTO (c/ Puerta de Aguilar 10);Infraestructura IT;Primera;15;0;0;Continuidad de Negocio;Crítica;00:00;23:59;957650750;sistemas@montilla.es;37.5865;-4.6392;0.15
