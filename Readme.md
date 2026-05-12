@@ -406,6 +406,10 @@ A modo de demostración y cumplimiento normativo de la arquitectura, se ha desar
 
 <img width="871" height="459" alt="image" src="https://github.com/user-attachments/assets/6a9089af-ddb3-459e-884d-0e2e28578ad3" />
 
+```bash
+python mr_sensores.py ./catalogo_sensores.csv
+```
+
 ### 8.1. Justificación Arquitectónica: Por qué Spark sustituye a MapReduce en O.I.E.M.
 
 Aunque MapReduce es funcional y robusto, para el entorno de producción de este proyecto se ha tomado la decisión estratégica de delegar todo el procesamiento ETL (Streaming y Batch) a **Apache Spark**. La justificación técnica radica en la eficiencia del modelo de gestión de memoria:
