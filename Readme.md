@@ -556,18 +556,23 @@ https://github.com/user-attachments/assets/82a2d45c-93a2-4045-87c7-03b59ca51a33
 
 https://github.com/user-attachments/assets/dfa9ab54-147f-4909-bd36-594fe7ee88c4
 
-### 
-
 ### Web de acceso a la infraestructura
 
 https://github.com/user-attachments/assets/f980c3db-44d0-4c38-841e-b1950b4fdb18
 
+---
 
 ### Preparación del Entorno Python (Simulador):
-Antes de arrancar el simulador de sensores, es necesario instalar las dependencias de Python. Se recomienda usar un entorno virtual (venv).
+* Antes de arrancar el simulador de sensores, es necesario instalar las dependencias de Python. Se recomienda usar un entorno virtual (venv).
+* Descargar Plugins y Datos de Configuración (.jar)
 
+¡Importante! Para mantener el repositorio ligero y seguir las buenas prácticas de Git, los binarios pesados (como los conectores .jar de Kafka Connect y los datos de estado de NiFi) se alojan externamente.
 
+Descargar Paquete de Plugins y Volúmenes https://drive.google.com/file/d/1aGgqbg_xI_xSqYf8Pg9V8Iq5x9ahi3s5/view?usp=sharing
 
+Instrucción: Descarga el archivo, descomprímelo y coloca las carpetas (kafka_connect_plugins, monitoring y nifi_data) directamente en la carpeta 01_Infraestructura
+
+<img width="233" height="94" alt="image" src="https://github.com/user-attachments/assets/d1d3fad5-88e3-4382-9d54-c0396ec36a2d" />
 
 
 
