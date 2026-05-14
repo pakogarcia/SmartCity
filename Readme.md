@@ -247,7 +247,7 @@ El punto de entrada de la telemetría es el procesador **ListenHTTP**, configura
 <img width="844" height="408" alt="image" src="https://github.com/user-attachments/assets/258f5453-1645-4410-9ef9-c48e064d2d17" />
 
 
-### 4.3. Evolución del Simulador IoT: Limpieza y Resiliencia (Chaos Engineering)
+### 4.3. Evolución del Simulador IoT: Limpieza
 El script en Python que simula la red de sensores se ha optimizado bajo dos reglas clave:
 * **Limpieza de origen:** Las métricas discretas, como el conteo de personas, se envían siempre como números enteros.
 * **Inyección de Caos:** Se ha programado una **probabilidad de fallo del 5%** que inyecta aleatoriamente "datos sucios", como valores nulos, rangos anómalos (ej. -9999.99) y errores de tipado (`ERR_SENSOR_FAIL`).
@@ -294,7 +294,7 @@ Los datos limpios se publican en el topic **`telemetria-limpia`**, el cual ha si
 
 Este topic cuenta con las siguientes características técnicas:
 * **Particiones:** 3 particiones para permitir un consumo paralelo y escalable.
-* **Factor de Replicación:** 2, lo que garantiza la alta disponibilidad del sistema frente a posibles caídas de nodos.
+* **Factor de Réplica:** 2, lo que garantiza la alta disponibilidad del sistema frente a posibles caídas de nodos.
 
 La validación a través de **Kafbat UI** confirma la correcta persistencia de los mensajes en tiempo real, finalizando con éxito la capa de ingesta del sistema **O.I.E.M.** y preparando el terreno para el análisis en la siguiente fase del proyecto.
 
@@ -302,7 +302,7 @@ La validación a través de **Kafbat UI** confirma la correcta persistencia de l
 
 ---
 
-## 6. Procesamiento y Analítica con Apache Spark (PySpark)
+## 6. Procesamiento y Analítica con Apache Spark
 
 Para el motor de procesamiento del sistema O.I.E.M., se utiliza **Apache Spark 4.0.1** bajo el paradigma de **Structured Streaming** y procesamiento **Batch**. Spark actúa como el procesador central que transforma los datos en bruto de Kafka en conocimiento accionable para el ayuntamiento.
 
@@ -342,7 +342,7 @@ En un despliegue real para el Ayuntamiento, este flujo no requeriría intervenci
 
 5.  **Persistencia**: El resultado se consolida diariamente en `/datalake/gold/resumen_diario` para su visualización en Grafana.
 
-## 🚀 Instrucciones de Ejecución
+## Instrucciones de Ejecución
 
 A continuación, se detallan los comandos necesarios para desplegar y ejecutar los trabajos de Spark en el clúster Docker.
 
@@ -395,7 +395,7 @@ En la captura hay dos columnas clave:
 * **La columna Block Size (El bloque de Hadoop):** Aquí es donde pone 128 MB. Este no es el tamaño del archivo, sino el tamaño del "bloque" estándar de Hadoop. HDFS controla la capacidad lógica del bloque sea de 128 MB, solo se están ocupando los 4.48 KB reales. El número 128 MB es solo el límite que usa Hadoop para saber cuándo tiene que "cerrar" ese bloque y abrir un nuevo bloque de datos.
 
 
-## 8. Cumplimiento Normativo HDFS: MapReduce vs Apache Spark
+## 8. MapReduce vs Apache Spark
 
 El ecosistema **O.I.E.M.** está construido sobre la base estándar de **Apache Hadoop**, lo que garantiza la compatibilidad total con el paradigma clásico de procesamiento distribuido: **MapReduce** y la gestión de recursos mediante **YARN**.
 
@@ -407,7 +407,7 @@ A modo de demostración y cumplimiento normativo de la arquitectura, se ha desar
 python mr_sensores.py ./catalogo_sensores.csv
 ```
 
-### 8.1. Justificación Arquitectónica: Por qué Spark sustituye a MapReduce en O.I.E.M.
+### 8.1. Justificación: Por qué Spark sustituye a MapReduce en O.I.E.M.
 
 Aunque MapReduce es funcional y robusto, para el entorno de producción de este proyecto se ha tomado la decisión estratégica de delegar todo el procesamiento ETL (Streaming y Batch) a **Apache Spark**. La justificación técnica radica en la eficiencia del modelo de gestión de memoria:
 
@@ -428,7 +428,7 @@ Para solucionar esta brecha sin extraer archivos locales —lo cual rompería el
 
 ## 10. Orquestación y Despliegue en Producción
 
-Para los propósitos de esta **Prueba de Concepto (PoC)** académica, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (`.bat`). Esta configuración permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
+Para los propósitos de esta prueba académica, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (`.bat`). Esta configuración permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
 
 ### Evolución hacia un entorno de Producción
 En un despliegue real para el Ayuntamiento de Montilla, este flujo no requeriría intervención manual. La arquitectura está diseñada para integrarse con un orquestador de tareas de grado empresarial, siendo **Apache Airflow** el estándar propuesto. 
@@ -515,12 +515,15 @@ Este cuadro de mando representa un análisis importante del proyecto **O.I.E.M.*
 
 <img width="1091" height="554" alt="image" src="https://github.com/user-attachments/assets/e39ec482-cfe7-46ac-ace8-6ed5064ab6fa" />
 
-## 12. Developer Portal: Centro de Mando O.I.E.M.
+## 12. Portal Centro de Mando O.I.E.M.
 
-Para unificar el acceso a la extensa infraestructura desplegada y mejorar la **Developer Experience (DX)**, se ha diseñado y programado un portal web estático que actúa como punto de entrada centralizado a todo el ecosistema de la Smart City.
+Para unificar el acceso a la infraestructura desplegada y mejorar la experiencia, se ha diseñado un portal web estático que actúa como punto de entrada centralizado a todo el ecosistema de la Smart City.
 
 ### Arquitectura y Diseño
 El portal es una **"Landing Page de Infraestructura"** construida en un único archivo (**HTML5 y CSS3 nativo**). 
+
+<img width="535" height="374" alt="image" src="https://github.com/user-attachments/assets/97fe909b-3231-47f9-85b7-3d9bb7a5b6d4" />
+
 
 ### Funcionalidad
 Actúa como un **índice interactivo** que mapea y redirige el tráfico hacia los distintos puertos expuestos por el proxy **Traefik** y los contenedores Docker locales. Desde este Centro de Mando, el equipo de ingeniería puede acceder con un solo clic a las diferentes capas del sistema:
@@ -531,7 +534,7 @@ Actúa como un **índice interactivo** que mapea y redirige el tráfico hacia lo
 * **Capa de Observabilidad:** Grafana, Prometheus y Portainer.
 
 ### Valor Técnico y Operativo
-Este portal elimina la **fricción operativa** de tener que memorizar o gestionar marcadores para más de 10 puertos diferentes (ej. 8089, 8443, 8086, etc.). Centraliza la administración del clúster y profesionaliza la entrega del proyecto al ofrecer una interfaz unificada de gestión.
+Este portal elimina el tener que memorizar o gestionar marcadores para más de 10 puertos diferentes (ej. 8089, 8443, 8086, etc.). Centraliza la administración del clúster y ofrece una interfaz unificada de gestión.
 
 ## 13. Videos demostrativos del proceso.
 
