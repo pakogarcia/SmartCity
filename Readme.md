@@ -75,7 +75,7 @@ Se ha seleccionado **Apache NiFi** para complementar el stack. Mientras Spark pr
     * **Componentes:** Hadoop (HDFS) / Grafana.
     * **Misión:** HDFS funciona como Data Lake histórico; Grafana sirve los cuadros de mando interactivos para la toma de decisiones.
 
-<img width="2330" height="2476" alt="mermaid-diagram-2026-05-07-180016" src="https://github.com/user-attachments/assets/80dfb5ad-8a21-4be4-a238-d54be42f33fe" />
+
 <img width="2330" height="2476" alt="image" src="https://github.com/user-attachments/assets/585cf994-d75f-461b-a771-75c277702fc9" />
 
 
@@ -87,12 +87,13 @@ Se han generado dos catálogos estáticos:
 
 * **Catálogo de Espacios (`espacios_montilla.csv`):** Define de manera unívoca cada departamento, su aforo máximo, metros cuadrados y su prioridad operativa.
 
-<img width="941" height="221" alt="image" src="https://github.com/user-attachments/assets/6c7599bc-a4bb-4253-8cdb-ccb1c2640bc0" />
+<img width="941" height="221" alt="image" src="https://github.com/user-attachments/assets/a6b25a59-ab22-4914-8d1c-097673d4fee0" />
+
 
 
 * **Catálogo de Sensores (`catalogo_sensores.csv`):** Asigna un ID único a cada dispositivo IoT (más de 40 sensores virtuales de temperatura, CO2, humedad, etc.) y lo vincula a un ID de espacio, indicando además su frecuencia de envío en segundos.
 
-<img width="941" height="688" alt="image" src="https://github.com/user-attachments/assets/1f9efc47-bd70-4011-89d6-629d8585ca1b" />
+<img width="941" height="688" alt="image" src="https://github.com/user-attachments/assets/a151d9b6-4598-4923-a4e2-2035210844c0" />
 
 
 ## 3. Arquitectura y Despliegue de la Infraestructura Base
@@ -148,21 +149,22 @@ Apache NiFi se ha configurado de forma singular debido a sus requerimientos de s
 
 A través de **Portainer**, se confirma el estado 'Running' de los 32 contenedores activos. El entorno garantiza la persistencia mediante volúmenes dedicados y el aislamiento total gracias a la red `oiem-network`, permitiendo que el stack de O.I.E.M. conviva con otros entornos de desarrollo sin conflictos.
 
-<img width="841" height="451" alt="image" src="https://github.com/user-attachments/assets/89901110-5cce-4784-8d0f-fa38999cd279" />
+<img width="841" height="451" alt="image" src="https://github.com/user-attachments/assets/df1b6399-180c-441e-a411-e1bb1b6a31a6" />
 
-<img width="940" height="425" alt="image" src="https://github.com/user-attachments/assets/b335323f-9fdc-40ca-8793-b42f2cfe3e77" />
+<img width="940" height="425" alt="image" src="https://github.com/user-attachments/assets/a7bdd87f-3a87-43de-8528-8094016046a9" />
 
-<img width="862" height="419" alt="image" src="https://github.com/user-attachments/assets/acfb1e7b-8da6-4fbb-9f4e-e4a5985fc884" />
+<img width="862" height="419" alt="image" src="https://github.com/user-attachments/assets/416f792a-b648-4890-a5e8-b06df1f4527b" />
 
-<img width="862" height="422" alt="image" src="https://github.com/user-attachments/assets/1d4d8e53-9713-4cb8-9c32-5493088cec65" />
+<img width="862" height="422" alt="image" src="https://github.com/user-attachments/assets/1ecf5322-804d-4b3d-b26d-b06026dfe8fb" />
 
-<img width="848" height="387" alt="image" src="https://github.com/user-attachments/assets/c1969a55-4ad0-4291-9dd7-8ae707ae3316" />
+<img width="848" height="387" alt="image" src="https://github.com/user-attachments/assets/70c17a26-601c-4b86-b194-08978c83d3fb" />
 
-<img width="823" height="534" alt="image" src="https://github.com/user-attachments/assets/f79db16a-a6ea-492d-a93f-04810ffa47eb" />
+<img width="823" height="534" alt="image" src="https://github.com/user-attachments/assets/97cc54c5-d784-44b1-9bc0-a24559492b7e" />
 
-<img width="774" height="370" alt="image" src="https://github.com/user-attachments/assets/8e5bd337-7b7a-46c9-bc54-e206ec5b193f" />
+<img width="774" height="370" alt="image" src="https://github.com/user-attachments/assets/2d613f60-d712-4c51-8a5f-18fe8fc491a2" />
 
-<img width="940" height="471" alt="image" src="https://github.com/user-attachments/assets/8bfeeca3-4fa7-46bf-b8fe-d94c34187990" />
+<img width="940" height="471" alt="image" src="https://github.com/user-attachments/assets/fcaed9bb-bdde-4383-ab14-3dd368b3caaa" />
+
 
 En esta vista se observa el despliegue del stack tecnológico del proyecto O.I.E.M. conviviendo con el entorno de clase. Se han orquestado un total de 32 contenedores activos, garantizando el aislamiento mediante el direccionamiento de red oiem-network y la persistencia de datos a través de volúmenes dedicados. Se confirma el estado ‘Running’ de los servicios críticos de ingesta (Kafka), procesamiento (Spark), almacenamiento (Hadoop) y orquestación (NiFi).
 
@@ -175,9 +177,9 @@ Para habilitar la comunicación entre el simulador IoT (Windows) y Apache NiFi (
 ### 4.2. Configuración del Procesador de Recepción (ListenHTTP)
 El punto de entrada de la telemetría es el procesador **ListenHTTP**, configurado como un servidor web embebido que escucha en el puerto 8080 bajo la ruta `/contentListener`. Se validó la ingesta sin pérdida de paquetes (0% de caída) mediante el uso temporal de colas de retención y embudos (*Funnels*) para inspeccionar los *FlowFiles* en tiempo real, que han sido eliminados para la presentación final del proyecto.
 
-<img width="829" height="485" alt="image" src="https://github.com/user-attachments/assets/80a0307a-49ca-4a1b-ab5f-d17d18cb8dea" />
+<img width="829" height="485" alt="image" src="https://github.com/user-attachments/assets/0630cec2-c7e0-4c18-a440-c94181dd411f" />
 
-<img width="844" height="408" alt="image" src="https://github.com/user-attachments/assets/258f5453-1645-4410-9ef9-c48e064d2d17" />
+<img width="844" height="408" alt="image" src="https://github.com/user-attachments/assets/215d2ffc-d1e0-4432-be6a-4d36f631bcce" />
 
 
 ### 4.3. Evolución del Simulador IoT: Limpieza
@@ -186,32 +188,35 @@ El script en Python que simula la red de sensores se ha optimizado bajo dos regl
 * **Inyección de Caos:** Se ha programado una **probabilidad de fallo del 5%** que inyecta aleatoriamente "datos sucios", como valores nulos, rangos anómalos (ej. -9999.99) y errores de tipado (`ERR_SENSOR_FAIL`).
 * **Tolerancia a fallos:** Esta configuración pone a prueba la resiliencia del sistema; NiFi detecta estos errores mediante `RouteOnAttribute` y los desvía a una relación de *Failure* para auditoría o descarte en un topic secundario.
 
-<img width="819" height="473" alt="image" src="https://github.com/user-attachments/assets/2e6a7bc6-2a7c-4617-a478-7d7643a5937f" />
+<img width="819" height="473" alt="image" src="https://github.com/user-attachments/assets/3d1d1f2d-9be8-4283-9be6-6d5df6e28a8d" />
+
 
 ### 4.4. Implementación del Procesador EvaluateJsonPath
 Tras la ingesta de los paquetes JSON, se utiliza el procesador **EvaluateJsonPath** para deserializar los datos y convertir el contenido del JSON en **atributos (metadatos) del FlowFile**.
 
-<img width="907" height="454" alt="image" src="https://github.com/user-attachments/assets/6a582df7-cdcf-4b7e-8ffa-3705fed9faf9" />
+<img width="907" height="454" alt="image" src="https://github.com/user-attachments/assets/dc8d710c-b71a-40be-a1ae-bb8171ed8408" />
 
 ### 4.5. Configuración de Atributos y JSONPath
 La configuración del procesador sigue estos criterios técnicos:
 * **Destination:** Se utiliza `flowfile-attribute` para que el contenido original del JSON permanezca intacto mientras se generan etiquetas externas.
 * **Mapeo de variables:** Se han definido rutas JSONPath para capturar campos críticos: `sensor_valor` (`$.valor`) y `sensor_unidad` (`$.unidad`).
 
-<img width="774" height="368" alt="image" src="https://github.com/user-attachments/assets/94fe4d27-5111-4e24-af31-793709d29f12" />
+<img width="774" height="368" alt="image" src="https://github.com/user-attachments/assets/016dbc4d-eb38-4efc-9c67-d2f3583489ae" />
+
 
 ### 4.6. Gestión de Relaciones y Flujo de Datos
 * **Failure / Unmatched:** Configurados como *Terminated* para evitar bloqueos en el flujo ante formatos inesperados.
 * **Matched:** Conectado a un embudo de inspección, activándose cuando el procesador identifica correctamente los campos definidos.
 
-<img width="767" height="371" alt="image" src="https://github.com/user-attachments/assets/c3f07318-1557-4170-957e-0f06cd057ee5" />
+<img width="767" height="371" alt="image" src="https://github.com/user-attachments/assets/34ce6fcc-8add-4ac7-990f-ff66598b8837" />
 
 ### 4.7. Verificación de Metadatos
 Se ha validado la correcta extracción inspeccionando los atributos de los *FlowFiles* en tránsito. Se confirma la existencia de las variables `sensor_valor` y `sensor_unidad` con datos reales provenientes del simulador
 
-<img width="907" height="431" alt="image" src="https://github.com/user-attachments/assets/1bc2ecb1-1dff-4267-a706-263a7b5b9d90" />
+<img width="907" height="431" alt="image" src="https://github.com/user-attachments/assets/06df3551-e491-4987-a64b-95d6435f2013" />
 
-<img width="903" height="377" alt="image" src="https://github.com/user-attachments/assets/b61881c8-db10-4bd5-9e2f-a240a95b8832" />
+<img width="903" height="377" alt="image" src="https://github.com/user-attachments/assets/bbea785d-9e43-473f-8ca6-79df4bde6ab8" />
+
 
 
 ## 5. Integración y Distribución mediante Apache Kafka
@@ -231,7 +236,8 @@ Este topic cuenta con las siguientes características técnicas:
 
 La validación a través de **Kafbat UI** confirma la correcta persistencia de los mensajes en tiempo real, finalizando con éxito la capa de ingesta del sistema **O.I.E.M.** y preparando el terreno para el análisis en la siguiente fase del proyecto.
 
-<img width="905" height="439" alt="image" src="https://github.com/user-attachments/assets/8b71eac8-4c0b-4239-b84b-d2fee7353d97" />
+<img width="905" height="439" alt="image" src="https://github.com/user-attachments/assets/a81844b0-56cc-4b3d-8b6a-798fba70e725" />
+
 
 ---
 
@@ -254,12 +260,13 @@ Spark se suscribe al topic `telemetria-limpia` de Kafka, tratando el flujo como 
 * **Categorización de Alertas (`estado_sensor`)**: Clasificación automática en "NORMAL", "ALTO" o "CRÍTICO" según umbrales predefinidos.
 * **Enriquecimiento Temporal**: Desglose del *timestamp* en columnas de `fecha`, `hora_del_dia` y `dia_semana` para facilitar comparaciones.
 
-<img width="998" height="537" alt="image" src="https://github.com/user-attachments/assets/075e7d26-8c69-4634-9acd-8e98d49d0760" />
+<img width="998" height="537" alt="image" src="https://github.com/user-attachments/assets/e3f674d9-1bb0-4b4d-8f80-b2c37251ae57" />
+
 
 ### 6.3. Procesamiento Batch y Capa Gold (Business Intelligence)
 Para la explotación analítica profunda, se ha desarrollado un proceso Batch (`spark_batch.py`) que genera la **Capa Gold** del Data Lake.
 
-<img width="455" height="236" alt="image" src="https://github.com/user-attachments/assets/96b9854f-b944-43df-852e-286c6ba2cda2" />
+<img width="909" height="471" alt="image" src="https://github.com/user-attachments/assets/19148e02-f9fc-46f8-ac96-1baaa59a144c" />
 
 Para los propósitos de esta Prueba de Concepto, la ingesta en tiempo real (Kafka/NiFi) se mantiene en ejecución continua, mientras que el procesamiento Batch (Spark) se lanza bajo demanda mediante un script de ejecución local (.bat). Esto permite una depuración controlada y la visualización paso a paso del pipeline de datos durante la defensa del proyecto.
 
@@ -271,7 +278,8 @@ En un despliegue real para el Ayuntamiento, este flujo no requeriría intervenci
 2.  **Agregación**: Cruce de telemetría con los metadatos de los edificios (`espacios_montilla.csv`).
 3.  **KPI Estratégico**: Cálculo del **Índice de Derroche Energético** mediante la fórmula:
 
-<img width="326" height="74" alt="image" src="https://github.com/user-attachments/assets/0bde30d6-2546-49c1-ba42-3078a7b04484" />
+<img width="652" height="148" alt="image" src="https://github.com/user-attachments/assets/67d8c1d2-310a-4280-8f70-4de93761b6db" />
+
 
 5.  **Persistencia**: El resultado se consolida diariamente en `/datalake/gold/resumen_diario` para su visualización en Grafana.
 
@@ -318,9 +326,9 @@ Para la persistencia de datos a largo plazo, se ha configurado Apache Spark para
     .trigger(processingTime="15 seconds")
     ``` 
 
-<img width="959" height="487" alt="image" src="https://github.com/user-attachments/assets/081f346b-9f52-4d27-8dca-df310c5121f2" />
+<img width="959" height="487" alt="image" src="https://github.com/user-attachments/assets/4404c22b-6dbe-4003-8675-37433e593a1b" />
 
-<img width="987" height="508" alt="image" src="https://github.com/user-attachments/assets/3243ebab-d3ce-4066-b43d-8aede0cbbfaa" />
+<img width="987" height="508" alt="image" src="https://github.com/user-attachments/assets/b41c8b4b-0ee4-4d42-9e79-942cb5428b56" />
 
 En la captura hay dos columnas clave:
 
@@ -334,7 +342,7 @@ El ecosistema **O.I.E.M.** está construido sobre la base estándar de **Apache 
 
 A modo de demostración y cumplimiento normativo de la arquitectura, se ha desarrollado un Job clásico de MapReduce (archivo `mr_sensores.py`). Este trabajo implementa las fases de *mapper* y *reducer* para procesar los catálogos del Data Lake y realizar un conteo distribuido de la tipología de dispositivos IoT desplegados en el municipio.
 
-<img width="871" height="459" alt="image" src="https://github.com/user-attachments/assets/6a9089af-ddb3-459e-884d-0e2e28578ad3" />
+<img width="871" height="459" alt="image" src="https://github.com/user-attachments/assets/8af6ff8b-21c4-4647-a92f-38f14f17e506" />
 
 ```
 python mr_sensores.py ./catalogo_sensores.csv
@@ -388,7 +396,7 @@ Este es el cuadro de mando central o "Dashboard Operativo", diseñado para ofrec
 
 **Valor de Negocio:** Permite la toma de decisiones ágil y centralizada, transformando datos brutos de decenas de sensores en información procesable sobre consumo, seguridad y aforo.
 
-<img width="1091" height="543" alt="image" src="https://github.com/user-attachments/assets/5a4800f6-67c5-43fa-9810-f96baed0ff02" />
+<img width="1091" height="543" alt="image" src="https://github.com/user-attachments/assets/945a44f2-2afe-4d02-bec8-8384d2329441" />
 
 
 ### 11.2. Dashboard Analítico: Índice de Derroche Energético
@@ -399,7 +407,7 @@ Este panel está enfocado puramente en la analítica de eficiencia y se alimenta
 * **Métricas Clave:** Presenta un ranking ordenado de los edificios municipales basándose en su "Índice de Derroche", mostrando tanto un gráfico de barras comparativo como la evolución temporal de este índice para cada instalación.
 * **Valor de Negocio:** Permite al Ayuntamiento auditar sus instalaciones de forma inteligente, identificando qué edificios presentan peores hábitos de consumo (como luces encendidas o climatización en recintos vacíos) independientemente del tamaño del edificio. Esto es vital para priorizar las futuras auditorías e inversiones energéticas donde el retorno sea mayor.
 
-<img width="1091" height="523" alt="image" src="https://github.com/user-attachments/assets/1f113971-6b0e-4179-b65e-eb8200508007" />
+<img width="1091" height="523" alt="image" src="https://github.com/user-attachments/assets/6b8c0253-6706-4094-9596-e97dadd16150" />
 
 ### 11.3. Dashboard Ambiental: Tiempo en Montilla (Open-Meteo Live)
 
@@ -408,7 +416,7 @@ Este cuadro de mando actúa como el contexto medioambiental de la ciudad, consum
 * **Métricas Clave:** Monitoriza variables críticas como la temperatura exterior, sensación térmica, humedad relativa, cobertura nubosa, milímetros de precipitación, velocidad y ráfagas del viento, índice UV y energía potencial convectiva (CAPE).
 * **Valor Técnico:** Es fundamental para alimentar los modelos predictivos y justificar el comportamiento de los algoritmos de simulación. Por ejemplo, permite automatizar el incremento de iluminación artificial en días con alta cobertura nubosa o el ajuste de aforos ante avisos por precipitación.
 
-<img width="1091" height="548" alt="image" src="https://github.com/user-attachments/assets/3757306b-5df2-46c9-838c-03f13798c910" />
+<img width="1091" height="548" alt="image" src="https://github.com/user-attachments/assets/9078c41f-be8d-414d-be82-f4f9d1164366" />
 
 ### 11.4. Dashboard de Infraestructura: Observabilidad Apache Kafka (KRaft)
 
@@ -417,7 +425,7 @@ Diseñado para el equipo de Ingeniería de Datos, este panel monitoriza la salud
 * **Métricas Clave:** Controla los *Active Brokers* y *Active Controllers* para asegurar la alta disponibilidad del clúster. Monitoriza el *Throughput* global (Bytes in/out), el número de mensajes entrantes por segundo y vigila alertas críticas como las particiones *Offline* o sub-replicadas.
 * **Valor Técnico:** Su métrica estrella es el **"Retraso de los Consumidores (Consumer Lag)"**, que permite detectar si el motor de procesamiento (Spark) se está quedando atrás respecto a la velocidad de ingesta de los sensores, evitando cuellos de botella.
 
-<img width="1091" height="501" alt="image" src="https://github.com/user-attachments/assets/53d6f027-0346-4feb-a74a-c50bf067f417" />
+<img width="1091" height="501" alt="image" src="https://github.com/user-attachments/assets/e6bbbb01-7421-428c-8302-eb79b6cfe01e" />
 
 ### 11.5. Dashboard de Infraestructura: Observabilidad Apache Spark
 
@@ -426,7 +434,7 @@ Monitoriza el rendimiento del motor de procesamiento distribuido (**Capa Compute
 * **Métricas Clave:** Muestra el número de *Workers* activos enviando *heartbeats*, el total de núcleos de CPU (*Cores*) consumidos a nivel global y la RAM reservada por los ejecutores.
 * **Valor Técnico:** Incluye gráficas de **"Uso de CPU y RAM por Worker"**, lo cual es indispensable para detectar problemas de **Data Skew** (desbalanceo de datos) o verificar si un nodo específico está asumiendo más carga que el resto.
 
-<img width="1091" height="535" alt="image" src="https://github.com/user-attachments/assets/7b20f719-8bfe-4906-bfa7-145d0b606f23" />
+<img width="1091" height="535" alt="image" src="https://github.com/user-attachments/assets/8ef18f4a-3d76-4f20-8088-5b7d4a780df9" />
 
 ### 11.6. Dashboard de Infraestructura: Observabilidad Hadoop HDFS
 
@@ -435,7 +443,7 @@ Supervisa la capa de almacenamiento persistente o **Data Lake** (Capa Cold/Batch
 * **Métricas Clave:** Vigila la salud de los **DataNodes**, el estado del **Secondary NameNode** (vital para los Checkpoints) y alerta sobre posibles "Bloques Perdidos" que implicarían corrupción de datos. También visualiza la capacidad total usada del **HDFS** y la evolución de los metadatos (ficheros y bloques).
 * **Valor Técnico:** Garantiza la integridad a largo plazo del histórico de la Smart City, asegurando que la memoria **JVM** de los nodos de datos y el espacio en disco operan dentro de márgenes seguros para el futuro entrenamiento de algoritmos de **Inteligencia Artificial**.
 
-<img width="1091" height="557" alt="image" src="https://github.com/user-attachments/assets/8a02ce02-3640-410a-a61b-e8528439b246" />
+<img width="1091" height="557" alt="image" src="https://github.com/user-attachments/assets/5d71d667-2a76-4583-86ec-d0f3c9210e15" />
 
 ### 11.7. Dashboard Estratégico: Análisis Histórico Energético y Climático
 
@@ -446,7 +454,7 @@ Este cuadro de mando representa un análisis importante del proyecto **O.I.E.M.*
 * **Valor de Negocio:** Permite a la administración pública responder a preguntas estratégicas basadas en el histórico. Ayuda a visualizar el impacto de la estacionalidad (ej. cómo las olas de calor disparan el gasto en climatización). Es la herramienta definitiva para justificar presupuestos anuales, anticipar facturas eléctricas y medir el éxito de las políticas de ahorro energético.
 * **Valor Técnico:** A nivel de arquitectura, este panel demuestra la potencia del lenguaje **Flux de InfluxDB**, utilizando funciones avanzadas de agrupación temporal (`aggregateWindow` con parámetros de `1mo`, `1w` y `1d`). Además, en Grafana se emplean técnicas de **Overrides** (Anulaciones) para combinar diferentes representaciones visuales (Líneas y Barras) sobre un **doble eje Y independiente**, permitiendo comparar métricas con escalas dispares (Celsius frente a kWh).
 
-<img width="1091" height="554" alt="image" src="https://github.com/user-attachments/assets/e39ec482-cfe7-46ac-ace8-6ed5064ab6fa" />
+<img width="1091" height="554" alt="image" src="https://github.com/user-attachments/assets/d7b8da13-c2bc-4670-849c-b285ee90056c" />
 
 ## 12. Portal Centro de Mando O.I.E.M.
 
@@ -455,7 +463,7 @@ Para unificar el acceso a la infraestructura desplegada y mejorar la experiencia
 ### Arquitectura y Diseño
 El portal es una **"Landing Page de Infraestructura"** construida en un único archivo (**HTML5 y CSS3 nativo**). 
 
-<img width="535" height="374" alt="image" src="https://github.com/user-attachments/assets/97fe909b-3231-47f9-85b7-3d9bb7a5b6d4" />
+<img width="1069" height="748" alt="image" src="https://github.com/user-attachments/assets/16efbca3-3667-4bcb-89af-28a4420db697" />
 
 
 ### Funcionalidad
