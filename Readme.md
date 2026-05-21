@@ -481,22 +481,23 @@ Este portal elimina el tener que memorizar o gestionar marcadores para más de 1
 
 ### Despliegue de la estructura en Docker Compose
 
-https://github.com/user-attachments/assets/d3dd6343-79a5-4faf-94ab-10a5867d0c19
+https://github.com/user-attachments/assets/b8df9f4d-b67e-4b55-ba88-c948ce530842
 
 ### Ingesta de datos y preprocesamiento
 
+https://github.com/user-attachments/assets/796ee3e9-3d77-4b81-9b1f-7696e5f9ecbb
 
 ### Representación en Grafana 
 
-https://github.com/user-attachments/assets/82a2d45c-93a2-4045-87c7-03b59ca51a33
+https://github.com/user-attachments/assets/a97a8506-4384-4d8e-a447-3924e981349b
 
 ### Trabajo en batch para nuevo cálculo de BI
 
-https://github.com/user-attachments/assets/dfa9ab54-147f-4909-bd36-594fe7ee88c4
+https://github.com/user-attachments/assets/87e0c63d-7b3d-4f6a-b714-709a2f53fd10
 
 ### Web de acceso a la infraestructura
 
-https://github.com/user-attachments/assets/f980c3db-44d0-4c38-841e-b1950b4fdb18
+https://github.com/user-attachments/assets/9319640e-85d1-40e7-9f90-ee3b17c99893
 
 ---
 
