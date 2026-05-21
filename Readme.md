@@ -481,11 +481,10 @@ Este portal elimina el tener que memorizar o gestionar marcadores para más de 1
 
 ### Despliegue de la estructura en Docker Compose
 
-https://github.com/user-attachments/assets/4de80d79-b55d-477f-8575-f6afe5b69751
+https://github.com/user-attachments/assets/d3dd6343-79a5-4faf-94ab-10a5867d0c19
 
 ### Ingesta de datos y preprocesamiento
 
-https://github.com/user-attachments/assets/847f0066-cb5b-4b0a-adc2-29589023d7e6
 
 ### Representación en Grafana 
 
@@ -515,7 +514,7 @@ Descargar Paquete de Plugins y Volúmenes https://drive.google.com/file/d/1aGgqb
 
 Instrucción: Descarga el archivo, descomprímelo y coloca las carpetas (kafka_connect_plugins, monitoring y nifi_data) directamente en la carpeta 01_Infraestructura
 
-<img width="233" height="94" alt="image" src="https://github.com/user-attachments/assets/d1d3fad5-88e3-4382-9d54-c0396ec36a2d" />
+<img width="466" height="187" alt="image" src="https://github.com/user-attachments/assets/7d79d53f-2b1f-4028-b7c8-e6691d102305" />
 
 * Levantar la Infraestructura
 
