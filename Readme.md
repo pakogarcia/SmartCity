@@ -76,6 +76,7 @@ Se ha seleccionado **Apache NiFi** para complementar el stack. Mientras Spark pr
     * **Misión:** HDFS funciona como Data Lake histórico; Grafana sirve los cuadros de mando interactivos para la toma de decisiones.
 
 <img width="2330" height="2476" alt="mermaid-diagram-2026-05-07-180016" src="https://github.com/user-attachments/assets/80dfb5ad-8a21-4be4-a238-d54be42f33fe" />
+<img width="2330" height="2476" alt="image" src="https://github.com/user-attachments/assets/585cf994-d75f-461b-a771-75c277702fc9" />
 
 
 ## 2. Modelado de Datos (Catálogo Maestro)
